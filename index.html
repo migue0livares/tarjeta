@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 14</title>
+<title>Control tarjeta Lider Bci · Versión 20</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -343,6 +343,15 @@ select.inp{appearance:none;-webkit-appearance:none;
 .tgl .bx{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex:none;
  display:grid;place-items:center;font-size:12px;color:transparent;font-weight:800}
 .tgl[aria-pressed="true"] .bx{background:var(--grn);border-color:var(--grn);color:#fff}
+/* sugerencias de detalle: aprenden de tus compras anteriores */
+.sug{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.sug:empty{display:none}
+.sug button{background:var(--card);border-radius:999px;padding:9px 13px;font-size:13px;font-weight:700;
+ color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug button:active{background:var(--press)}
+.fijo{margin:9px 0 0;padding:13px 15px;background:var(--card);border-radius:14px;
+ font-size:13px;line-height:1.55;font-weight:600;color:var(--mut)}
+.fijo b{color:var(--ink)}
 .nota{margin:11px 0 0;padding:13px 15px;background:var(--aviso);border-radius:14px;
  font-size:12.5px;line-height:1.45;color:var(--aviso-ink);font-weight:600}
 .toast{position:fixed;left:20px;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));
@@ -350,6 +359,25 @@ select.inp{appearance:none;-webkit-appearance:none;
  font-size:14px;font-weight:700;z-index:90;opacity:0;transform:translateY(12px);
  transition:.22s;pointer-events:none;box-shadow:0 10px 30px var(--sombra)}
 .toast.on{opacity:1;transform:translateY(0)}
+/* ── animaciones: capa de partículas y check de "guardada" ── */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+#fxChk{position:fixed;inset:0;z-index:89;display:flex;align-items:center;justify-content:center;
+ flex-direction:column;gap:8px;pointer-events:none;opacity:0;color:var(--grn)}
+#fxChk .bx{background:var(--card);border-radius:28px;padding:22px 30px 18px;display:flex;flex-direction:column;
+ align-items:center;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+#fxChk b{font-size:16px;color:var(--ink);opacity:0}
+#fxChk svg circle{stroke-dasharray:170;stroke-dashoffset:170}
+#fxChk svg path{stroke-dasharray:50;stroke-dashoffset:50}
+#fxChk.on{animation:fxIn .18s ease forwards}
+#fxChk.on svg circle{animation:fxTrazo .45s ease forwards}
+#fxChk.on svg path{animation:fxTrazo .3s .35s ease forwards}
+#fxChk.on b{animation:fxIn .3s .5s ease forwards}
+#fxChk.off{animation:fxOut .25s ease forwards}
+@keyframes fxTrazo{to{stroke-dashoffset:0}}
+@keyframes fxIn{to{opacity:1}}
+@keyframes fxOut{from{opacity:1}to{opacity:0}}
+.cl .mo.pulso{animation:fxPulso .45s ease}
+@keyframes fxPulso{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -384,11 +412,23 @@ select.inp{appearance:none;-webkit-appearance:none;
     <div class="monto"><span class="cu" id="aCu">$</span><span class="vl cero" id="aVal">0</span></div>
     <div class="keys" id="aKeys"></div>
     <p class="pista">También puedes escribir el monto con tu teclado · Enter para guardar</p>
-    <p class="paso">2 · Qué compraste</p>
-    <input type="text" class="inp" id="aDet" placeholder="Detalle de la compra"
-      autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-    <p class="paso">3 · Categoría</p>
+    <p class="paso">2 · Categoría</p>
     <select class="inp" id="aCat"></select>
+    <div id="aDetZona">
+      <p class="paso">3 · Qué compraste</p>
+      <input type="text" class="inp" id="aDet" placeholder="Detalle de la compra"
+        autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+      <div class="sug" id="aSug"></div>
+    </div>
+    <!-- gastos fijos: sin detalle, el nombre se pone solo -->
+    <div class="hidden" id="aFijo">
+      <div class="seg hidden" id="aCelu" style="margin:9px 0 0">
+        <button type="button" data-celu="Celu Migue" aria-pressed="false">📱 Celu Migue</button>
+        <button type="button" data-celu="Celu Coty" aria-pressed="false">📱 Celu Coty</button></div>
+      <p class="fijo" id="aFijoTx"></p>
+      <button class="tgl" id="aNeat" aria-pressed="true">
+        <span class="bx">✓</span><span>Pagado con NEAT · el monto incluye la comisión</span></button>
+    </div>
     <button class="tgl" id="aAuto" aria-pressed="false">
       <span class="bx">✓</span><span id="aAutoTx">Es un pago automático que se repite cada mes</span></button>
     <p class="paso" id="aPasoF">Fecha, hora, cuotas y origen</p>
@@ -421,6 +461,10 @@ select.inp{appearance:none;-webkit-appearance:none;
   </div></div></div>
 
 <div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+<div id="fxChk"><div class="bx"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+  stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><path d="M20 33l8 8 16-17"/></svg>
+  <b id="fxChkTx">Guardada</b></div></div>
 <div class="upd hidden" id="upd"><span id="updTx">Hay una versión nueva de la app</span>
   <button id="updOk">Actualizar</button></div>
 
@@ -479,16 +523,70 @@ const CATS=[
  {id:'figu',    nm:'Figuras y Aliexpress',     em:'🤖', col:'#C7D6F5'},
  {id:'trabajo', nm:'Trabajo',                  em:'💼', col:'#E4E9F2'},
  {id:'otros',   nm:'Otros',                    em:'✳️', col:'#E5E3DD'},
- {id:'agua',    nm:'Servicios: agua',          em:'💧', col:'#C4E7F5'},
- {id:'luz',     nm:'Servicios: electricidad',  em:'💡', col:'#FFEBA8'},
- {id:'gas',     nm:'Servicios: gas',           em:'🔥', col:'#FFD4BC'},
- {id:'internet',nm:'Servicios: internet',      em:'📶', col:'#D3D8F7'},
- {id:'telefono',nm:'Servicios: telefonía',     em:'📱', col:'#D3D8F7'},
- {id:'gc',      nm:'Servicios: gastos comunes',em:'🧾', col:'#CFE7D6'},
- {id:'divid',   nm:'Servicios: dividendo',     em:'🏠', col:'#E0EFE6'},
  {id:'bancos',  nm:'Bancos y seguros',         em:'🏦', col:'#DFE2E8'},
+ {id:'agua',    nm:'Servicios: agua (Essbio)', em:'💧', col:'#C4E7F5'},
+ {id:'luz',     nm:'Servicios: luz (CGE)',     em:'💡', col:'#FFEBA8'},
+ {id:'gas',     nm:'Servicios: gas (Lipigas)', em:'🔥', col:'#FFD4BC'},
+ {id:'internet',nm:'Servicios: internet (Movistar)', em:'📶', col:'#D3D8F7'},
+ {id:'telefono',nm:'Servicios: telefonía (Entel)',   em:'📱', col:'#D3D8F7'},
+ {id:'gc',      nm:'Gastos comunes',           em:'🧾', col:'#CFE7D6'},
+ {id:'divid',   nm:'Dividendo',                em:'🏠', col:'#E0EFE6'},
 ];
 const cat=id=>CATS.find(c=>c.id===id)||CATS[13];
+
+/* ─── gastos fijos: no llevan detalle, el nombre se pone solo ───
+   Los datos se guardan por id de categoría, así que cambiar los nombres
+   no afecta a los movimientos ni a los respaldos antiguos. */
+const FIJOS={
+  agua:    {t:'Agua (Essbio)',       cli:'60206591'},
+  luz:     {t:'Luz (CGE)',           cli:'9662608'},
+  gas:     {t:'Gas (Lipigas)',       cli:'60093417'},
+  internet:{t:'Internet (Movistar)', cli:'16763790-6'},
+  telefono:{t:'Telefonía (Entel)',   cli:'16763790-6', celus:['Celu Migue','Celu Coty']},
+  gc:      {t:'Gastos comunes',      cli:'Arturo Pérez Canto 660 · depto 1106-1', lbl:'Departamento'},
+  divid:   {t:'Dividendo'},
+};
+/* NEAT cobra 1,39% sobre la cuenta, redondeado al peso.
+   Calza con los 11 pagos revisados (ej. 70.390 + 978 = 71.368).
+   En la app siempre se guarda y se suma el TOTAL; la cuenta real va en "n". */
+const NEAT=0.0139;
+function baseNeat(total){
+  const b=Math.round(total/(1+NEAT));
+  for(const x of [b,b-1,b+1,b-2,b+2]) if(x+Math.round(x*NEAT)===total) return x;
+  return b;
+}
+/* nombre estándar de un gasto fijo; en telefonía depende de qué celular es */
+function nombreFijo(c,t){
+  const f=FIJOS[c]; if(!f) return t;
+  if(f.celus){
+    if(/coty/i.test(t||'')) return 'Celu Coty (Entel)';
+    if(/migue/i.test(t||'')) return 'Celu Migue (Entel)';
+    return t;
+  }
+  return f.t;
+}
+/* ordena los gastos fijos antiguos: les pone el nombre estándar y corrige
+   la cuenta real (n) de los que ya la tenían. El monto total (a) NO se toca,
+   así que las sumas, ciclos y cuotas quedan exactamente igual. */
+function ordenarFijos(){
+  let cambios=0;
+  MOVS.forEach(m=>{
+    if(!FIJOS[m.c] || !(m.a>0) || m.i) return;
+    const t=nombreFijo(m.c,m.t);
+    if(t!==m.t){
+      const k0=claveMov(m); m.t=t; const k1=claveMov(m);
+      MOVS.forEach(x=>{ if(x.a<0 && x.r===k0) x.r=k1; });
+      cambios++;
+    }
+    if(m.n>0){ const b=baseNeat(m.a); if(b!==m.n){ m.n=b; cambios++; } }
+  });
+  SUSCR.forEach(s=>{
+    if(!FIJOS[s.c]) return;
+    const t=nombreFijo(s.c,s.t);
+    if(t!==s.t){ s.t=t; cambios++; }
+  });
+  return cambios;
+}
 
 /* ─────────── datos ─────────── */
 /* q = cuotas · cu = valor real de la cuota según el banco (incluye interés)
@@ -739,6 +837,9 @@ function estado(){
   const progs =pr.filter(cuentaTx).length;
   return {C,h,ant,act,pr,
     deudaAnt:facturable(ant), deudaAct:facturable(act),
+    /* lo que realmente se paga: compras + cuotas del ciclo (solo para mostrar) */
+    cuotaAnt:cuotasDe(C.ant),
+    totalAnt:facturable(ant)+cuotasDe(C.ant), totalAct:facturable(act)+cuotaMensual(),
     cuota:cuotaMensual(),
     hechas, progs, cubierto:Math.min(hechas+progs,META),
     faltan:Math.max(0,META-hechas-progs),
@@ -791,21 +892,21 @@ function home(){
   return `<div class="duo">
     <div class="cl a${pagadoAnt?' ok':''}" data-det="ant"><div class="lb">Ciclo anterior</div>
       <div class="per">${fCorto(E.C.ant.ini)} al ${fCorto(E.C.ant.fin)}</div>
-      <div class="mo num">${CLP(E.deudaAnt)}</div>
+      <div class="mo num">${CLP(E.totalAnt)}</div>
       <div class="pg">${pagadoAnt
         ? `<b style="color:var(--gdk)">✓ Pagado</b><br>Venció el ${E.C.ant.vence.getDate()} de ${MES[E.C.ant.vence.getMonth()]}`
         : `A pagar el<br><b>${E.C.ant.vence.getDate()} de ${MES[E.C.ant.vence.getMonth()]}</b><br>`+
           (E.diasPago<0?`<b class="urg">Venció hace ${plural(-E.diasPago,'día','días')}</b>`
             :E.diasPago===0?'<b class="urg">Vence hoy</b>'
             :`<b${urg?' class="urg"':''}>Faltan ${plural(E.diasPago,'día','días')}</b>`)+
-          (cuotasDe(E.C.ant)?`<br>+ cuota ${CLP(cuotasDe(E.C.ant))}`:'')}${lineaInt(E.ant)}</div>
+          (E.cuotaAnt?`<br>incluye cuota ${CLP(E.cuotaAnt)}`:'')}${lineaInt(E.ant)}</div>
       <button class="marcar${pagadoAnt?' off':''}" id="bPagar">
         ${pagadoAnt?'Desmarcar pago':'Marcar como pagado'}</button></div>
     <div class="cl b" data-det="act"><div class="lb">Ciclo actual</div>
       <div class="per">${fCorto(E.C.act.ini)} al ${fCorto(E.C.act.fin)}</div>
-      <div class="mo num">${CLP(E.deudaAct)}</div>
+      <div class="mo num">${CLP(E.totalAct)}</div>
       <div class="pg">A pagar el<br><b>${E.C.act.vence.getDate()} de ${MES[E.C.act.vence.getMonth()]}</b>
-        ${E.cuota?`<br>+ cuota ${CLP(E.cuota)}`:''}${lineaInt(E.act)}</div></div>
+        ${E.cuota?`<br>incluye cuota ${CLP(E.cuota)}`:''}${lineaInt(E.act)}</div></div>
   </div>
 
   <div class="cnt${listo?' listo':''}">
@@ -897,8 +998,8 @@ function kpi(){
   const E=estado();
   return `<div class="kpi">
     <div>Compras<b>${MOVS.length}</b></div>
-    <div>Ciclo actual<b>${CLP(E.deudaAct)}</b></div>
-    <div>Ciclo anterior<b>${CLP(E.deudaAnt)}</b></div></div>`;
+    <div>Ciclo actual<b>${CLP(E.totalAct)}</b></div>
+    <div>Ciclo anterior<b>${CLP(E.totalAnt)}</b></div></div>`;
 }
 function movHead(){
   return `<div class="seg">
@@ -1059,13 +1160,14 @@ function verDetalle(i){
   const rows=[['Fecha',fLargo(m.d)]];
   if(m.h) rows.push(['Hora',m.h]);
   rows.push(['Categoría',c.nm]);
+  if(FIJOS[m.c] && FIJOS[m.c].cli) rows.push([FIJOS[m.c].lbl||'N° de cliente',FIJOS[m.c].cli]);
   if(m.q>1){
     rows.push(['Cuotas',`${m.q} de ${CLP(valorCuota(m))}`]);
     const total=valorCuota(m)*m.q;
     if(total>m.a) rows.push(['Costo del financiamiento',`${CLP(total-m.a)} · total ${CLP(total)}`]);
   }
   if(m.n) rows.push(['Monto real de la cuenta',CLP(m.n)],
-    ['Comisión de plataforma',`${CLP(m.a-m.n)} · ${((m.a-m.n)/m.n*100).toFixed(2)}%`]);
+    [FIJOS[m.c]?'Comisión NEAT':'Comisión de plataforma',`${CLP(m.a-m.n)} · ${((m.a-m.n)/m.n*100).toFixed(2)}%`]);
   rows.push(['Origen', esInt(m)?'🌎 Internacional · en dólares':'🇨🇱 Nacional · en pesos']);
   if(m.a<0){
     rows.push(['Tipo','Devolución · resta del total']);
@@ -1133,6 +1235,7 @@ function tipoDev(on){
   elRef.classList.toggle('hidden',!on);
   if(on && aEdit===null) llenarRef('');
   pasoF();
+  if(typeof pintarSug==='function') pintarSug();
   const t=document.getElementById('addTit');
   if(aEdit!==null) t.textContent = on?'Editar devolución':'Editar compra';
   else if(!aAuto) t.textContent = on?'Nueva devolución':'Nueva compra';
@@ -1159,8 +1262,100 @@ document.getElementById('aTipo').onclick=e=>{
   tipoDev(b.dataset.tipo==='dev'); revisarAlta();
 };
 
+/* categorías normales arriba; los gastos fijos abajo, separados por una línea */
+const opCat=c=>`<option value="${c.id}">${c.em}  ${c.nm}</option>`;
 elCat.innerHTML='<option value="">Elegir categoría</option>'+
-  CATS.map(c=>`<option value="${c.id}">${c.em}  ${c.nm}</option>`).join('');
+  CATS.filter(c=>!FIJOS[c.id]).map(opCat).join('')+
+  '<optgroup label="──────  Gastos fijos  ──────">'+
+  CATS.filter(c=>FIJOS[c.id]).map(opCat).join('')+'</optgroup>';
+
+/* ─── gastos fijos en el formulario ─── */
+let aCelu='', aNeat=true;
+const elCelu=document.getElementById('aCelu');
+const elNeat=document.getElementById('aNeat');
+const esFijoAlta=()=>!!FIJOS[elCat.value] && !aDev;
+/* el nombre que se va a guardar: el detalle escrito, o el estándar si es gasto fijo */
+function tituloAlta(){
+  if(!esFijoAlta()) return elDet.value.trim();
+  const f=FIJOS[elCat.value];
+  if(f.celus) return aCelu ? aCelu+' (Entel)' : '';
+  return f.t;
+}
+const neatVisible=()=>esFijoAlta() && !aAuto && !aInt;
+function pintarFijo(){
+  const fijo=esFijoAlta(), f=FIJOS[elCat.value];
+  document.getElementById('aDetZona').classList.toggle('hidden',fijo);
+  document.getElementById('aFijo').classList.toggle('hidden',!fijo);
+  if(!fijo) return;
+  elCelu.classList.toggle('hidden',!f.celus);
+  elCelu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.celu===aCelu));
+  elNeat.classList.toggle('hidden',!neatVisible());
+  elNeat.setAttribute('aria-pressed',aNeat);
+  const t=tituloAlta();
+  let h = t ? `Se guarda como <b>${t}</b>` : 'Elige cuál celular es';
+  if(f.cli) h+=`<br>${f.lbl||'N° de cliente'}: <b>${f.cli}</b>`;
+  if(neatVisible() && aNeat && aMonto>0){
+    const b=baseNeat(aMonto);
+    h+=`<br>Cuenta ${CLP(b)} + comisión NEAT ${CLP(aMonto-b)} = <b>${CLP(aMonto)}</b>`;
+  }
+  document.getElementById('aFijoTx').innerHTML=h;
+}
+elCelu.onclick=e=>{
+  const b=e.target.closest('[data-celu]'); if(!b) return;
+  aCelu=b.dataset.celu; revisarAlta();
+};
+elNeat.onclick=()=>{ aNeat=!aNeat; revisarAlta(); };
+
+/* ─── sugerencias de detalle ───
+   Se arman con tus compras anteriores: las que más repites y las más recientes
+   salen primero, y se filtran por la categoría elegida y por lo que escribes.
+   Mientras más compras registras, mejor te conoce. */
+const sinTilde=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function sugerencias(){
+  const q=sinTilde(elDet.value), c=elCat.value, hoyMs=hoy().getTime();
+  const mapa=new Map();
+  MOVS.forEach(m=>{
+    if(!(m.a>0) || FIJOS[m.c] || !m.t) return;
+    const k=sinTilde(m.t); if(!k) return;
+    let e=mapa.get(k);
+    if(!e){ e={t:m.t, n:0, ult:'', cats:{}}; mapa.set(k,e); }
+    e.n++; e.cats[m.c]=(e.cats[m.c]||0)+1;
+    if(m.d>=e.ult){ e.ult=m.d; e.t=m.t; }
+  });
+  const lista=[];
+  mapa.forEach((e,k)=>{
+    if(k===q) return;
+    if(q && !k.includes(q)) return;
+    if(!q && c && !e.cats[c]) return;
+    const dias=(hoyMs-aFecha(e.ult).getTime())/864e5;
+    let p=e.n + 4*Math.exp(-Math.max(dias,0)/45);
+    if(c && e.cats[c]) p+=5;
+    if(q && k.startsWith(q)) p+=6;
+    lista.push({e,p});
+  });
+  return lista.sort((a,b)=>b.p-a.p).slice(0,6).map(x=>x.e);
+}
+function pintarSug(){
+  const z=document.getElementById('aSug');
+  z.innerHTML='';
+  if(aDev || esFijoAlta()) return;
+  sugerencias().forEach(e=>{
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=e.t;
+    b.onclick=()=>{
+      elDet.value=e.t;
+      /* si aún no elegiste categoría, usa la que más usaste con ese detalle */
+      if(!elCat.value){
+        const c=Object.entries(e.cats).sort((a,b)=>b[1]-a[1])[0];
+        if(c) elCat.value=c[0];
+      }
+      pintarSug(); revisarAlta();
+    };
+    z.appendChild(b);
+  });
+}
+elDet.addEventListener('input',pintarSug);
+elCat.addEventListener('input',()=>{ pintarSug(); revisarAlta(); });
 
 document.getElementById('aKeys').innerHTML=
   [1,2,3,4,5,6,7,8,9,'000',0,'⌫'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
@@ -1238,13 +1433,57 @@ document.addEventListener('keydown',e=>{
 });
 [elDet,elCat,elFec,elCuo,elDia].forEach(el=>el.addEventListener('input',revisarAlta));
 
+/* ─── copiar y pegar el monto ───
+   En PC: Ctrl+V pega un monto copiado de cualquier parte ("$14.580", "14580", "2,75").
+   Ctrl+C copia el monto escrito. En el detalle, fechas y demás campos funciona normal.
+   En el iPhone: toca el monto y aparece "Pegar". */
+function leerMonto(txt){
+  const t=String(txt||'').trim().replace(/[^\d.,]/g,'');
+  if(!/\d/.test(t)) return null;
+  let ent=t, dec='';
+  const m=t.match(/^(.*?)[.,](\d{1,2})$/);          // termina en ,5 o ,75: son decimales
+  if(m){ ent=m[1]; dec=m[2]; }
+  const n=parseInt(ent.replace(/\D/g,'')||'0',10);
+  return aInt ? n*100+(dec?parseInt(dec.padEnd(2,'0'),10):0) : n;   // en pesos no hay decimales
+}
+function pegarMonto(txt){
+  const v=leerMonto(txt);
+  if(v===null||v<=0){ aviso('Eso no parece un monto.'); return; }
+  aMonto=Math.min(v,99999999); pintarMonto(); revisarAlta();
+  aviso('Monto pegado: '+(aInt?'US$ ':'$')+elVal.textContent);
+}
+const hojaMontoAbierta=e=>{
+  if(!document.getElementById('shAdd').classList.contains('on')) return false;
+  const t=e.target instanceof Element?e.target:document.body;
+  return !t.closest('input,textarea,select');
+};
+document.addEventListener('paste',e=>{
+  if(!hojaMontoAbierta(e)) return;
+  e.preventDefault();
+  pegarMonto((e.clipboardData||window.clipboardData).getData('text'));
+});
+document.addEventListener('copy',e=>{
+  if(!hojaMontoAbierta(e) || String(getSelection()).trim() || !aMonto) return;
+  e.preventDefault();
+  e.clipboardData.setData('text/plain', elVal.textContent.replace(/\./g,''));
+  aviso('Monto copiado.');
+});
+/* en el teléfono no hay Ctrl: tocar el monto ofrece pegar */
+if(matchMedia('(pointer:coarse)').matches && navigator.clipboard && navigator.clipboard.readText){
+  document.querySelector('#shAdd .monto').addEventListener('click',()=>{
+    navigator.clipboard.readText().then(pegarMonto).catch(()=>{});
+  });
+}
+
 function revisarAlta(){
-  const ok = aMonto>0 && elDet.value.trim() && elCat.value;
+  pintarFijo();
+  const ok = aMonto>0 && elCat.value && tituloAlta();
   elGua.disabled=!ok;
   elGua.textContent = ok
     ? (aAuto ? (aSus===null?'Guardar pago automático':'Guardar cambios')
              : (aEdit===null?(aDev?'Guardar devolución':'Guardar compra'):'Guardar cambios'))
-    : (!aMonto?'Falta el monto':(!elDet.value.trim()?'Falta el detalle':'Falta la categoría'));
+    : (!aMonto?'Falta el monto':(!elCat.value?'Falta la categoría':
+        (esFijoAlta()?'Elige cuál celular es':'Falta el detalle')));
   if(aMonto>0){
     const E=estado();
     const cuenta = aInt ? aMonto/100*DOLAR_REF>=MIN_TX : aMonto>=MIN_TX;
@@ -1287,27 +1526,31 @@ function nuevaCompra(auto){
   aEdit=null; aSus=null; origenInt(false); aMonto=0;
   document.getElementById('addTit').textContent=auto?'Nuevo pago automático':'Nueva compra';
   elDet.value=''; elCat.value=''; elCuo.value='1'; elFec.value=iso(hoy());
+  aCelu=''; aNeat=true;
   aHorTocada=false; horaPorDefecto();
   elDia.value=String(hoy().getDate()); document.getElementById('aDesde').value=iso(hoy());
   modoAuto(!!auto); tipoDev(false);
   document.getElementById('aBorrar').classList.add('hidden');
-  revisarAlta(); abrir('shAdd');
+  pintarSug(); revisarAlta(); abrir('shAdd');
 }
 function editarSuscr(i){
   const s=SUSCR[i];
   aEdit=null; aSus=i; origenInt(!!s.i); aMonto=s.i?Math.round(s.a*100):s.a;
   document.getElementById('addTit').textContent='Editar pago automático';
   elDet.value=s.t; elCat.value=s.c; elDia.value=String(s.dia);
+  aCelu=/coty/i.test(s.t)?'Celu Coty':(/migue/i.test(s.t)?'Celu Migue':''); aNeat=true;
   document.getElementById('aDesde').value=s.desde||iso(hoy());
   modoAuto(true); pintarMonto();
   document.getElementById('aBorrar').classList.remove('hidden');
-  revisarAlta(); abrir('shAdd');
+  pintarSug(); revisarAlta(); abrir('shAdd');
 }
 function editar(i){
   const m=MOVS[i];
   aEdit=i; aSus=null;
   document.getElementById('addTit').textContent='Editar compra';
   elDet.value=m.t; elCat.value=m.c; elCuo.value=String(m.q); elFec.value=m.d;
+  aCelu=/coty/i.test(m.t)?'Celu Coty':(/migue/i.test(m.t)?'Celu Migue':'');
+  aNeat=!!m.n;
   elHor.value=m.h||''; aHorTocada=true;
   modoAuto(false); origenInt(esInt(m));
   /* en dólares el monto se edita en centavos */
@@ -1315,11 +1558,11 @@ function editar(i){
   tipoDev(m.a<0);
   if(m.a<0) llenarRef(m.r||'');
   document.getElementById('aBorrar').classList.remove('hidden');
-  revisarAlta(); abrir('shAdd');
+  pintarSug(); revisarAlta(); abrir('shAdd');
 }
 elGua.onclick=()=>{
   if(aAuto){
-    const s={c:elCat.value, t:elDet.value.trim(), dia:+elDia.value, a:aInt?aMonto/100:aMonto,
+    const s={c:elCat.value, t:tituloAlta(), dia:+elDia.value, a:aInt?aMonto/100:aMonto,
       desde: document.getElementById('aDesde').value || iso(hoy())};
     if(aInt) s.i=1;
     if(aSus===null) SUSCR.push(s); else SUSCR[aSus]=s;
@@ -1332,21 +1575,25 @@ elGua.onclick=()=>{
   /* devolución: monto en negativo y siempre 1 cuota.
      internacional: monto en dólares (centavos ÷ 100), marca i:1 y 1 cuota */
   const valor = aInt ? aMonto/100 : aMonto;
-  const reg={c:elCat.value, t:elDet.value.trim(), d:elFec.value||iso(hoy()),
+  const reg={c:elCat.value, t:tituloAlta(), d:elFec.value||iso(hoy()),
     a:aDev?-valor:valor, q:(aDev||aInt)?1:+elCuo.value, n:0};
+  /* gasto fijo pagado con NEAT: se guarda el TOTAL en a y la cuenta real en n */
+  if(neatVisible() && aNeat) reg.n=baseNeat(valor);
   if(aInt) reg.i=1;
   if(elHor.value) reg.h=elHor.value;
   if(aDev && elRef.value) reg.r=elRef.value;
   const nom=aDev?'Devolución':'Compra';
+  const nuevo=aEdit===null, E0=estado(), antes={act:E0.totalAct, ant:E0.totalAnt};
   if(aEdit===null){ MOVS.push(reg); aviso(nom+(aInt?' internacional':'')+' guardada.'); }
   else { const ant=MOVS[aEdit];
-    if(!aDev && !aInt){ reg.n=ant.n; if(ant.cu) reg.cu=ant.cu; }
+    if(!aDev && !aInt){ if(!FIJOS[reg.c]) reg.n=ant.n; if(ant.cu) reg.cu=ant.cu; }
     if(ant.auto) reg.auto=1;
     /* si cambió la compra, sus devoluciones siguen apuntando a ella */
     if(ant.a>0){ const k0=claveMov(ant), k1=claveMov(reg);
       if(k0!==k1) MOVS.forEach(x=>{ if(x.a<0&&x.r===k0){ if(reg.a>0) x.r=k1; else delete x.r; } }); }
     MOVS[aEdit]=reg; aviso(nom+' actualizada.'); }
   guardar(); cerrar('shAdd'); paint();
+  if(nuevo) fxGastoNuevo(antes, aDev?'Devolución guardada':'Compra guardada');
 };
 document.getElementById('aBorrar').onclick=()=>{
   if(aSus!==null){ SUSCR.splice(aSus,1); guardar(); cerrar('shAdd'); paint();
@@ -1371,6 +1618,7 @@ document.getElementById('stage').addEventListener('click',e=>{
     if(i>=0) PAGADOS.splice(i,1); else PAGADOS.push(k);
     guardar(); paint();
     aviso(i>=0?'Marcado como no pagado.':'Listo, ciclo pagado.');
+    if(i<0) fxConfeti();
     return;
   }
   const md=e.target.closest('[data-modo]');
@@ -1654,7 +1902,7 @@ function verAjustes(){
       /* los respaldos antiguos (v:1) no traían los ciclos pagados:
          en ese caso se conservan los que ya tienes marcados */
       if(Array.isArray(d.pagados)) PAGADOS=d.pagados;
-      guardar(); cerrar('shDet'); paint(); aviso('Respaldo restaurado.');
+      ordenarFijos(); guardar(); cerrar('shDet'); paint(); aviso('Respaldo restaurado.');
     }catch(e){ aviso('Ese texto no es un respaldo válido.'); }
   };
   document.getElementById('cfgReset').onclick=()=>{
@@ -1679,9 +1927,9 @@ function verDeuda(k){
     <small style="color:var(--fnt);font-weight:600">${sub}</small></span><span>${monto}</span></div>`;
   let nota='';
   if(ant && cuo.length)
-    nota=`La tarjeta del inicio muestra solo las compras (${CLP(totC)}). Las cuotas se suman el ${venc}, así que el total real es ${CLP(total)}.`;
+    nota=`Compras ${CLP(totC)} + cuotas ${CLP(totQ)} = ${CLP(total)}, lo que se paga el ${venc}.`;
   else if(!ant && cuo.length)
-    nota=`La tarjeta del inicio muestra las cuotas aparte, como "+ cuota". Juntas dan ${CLP(total)}.`;
+    nota=`Compras ${CLP(totC)} + cuotas ${CLP(totQ)} = ${CLP(total)}. Puede subir hasta que el ciclo cierre.`;
   document.getElementById('detBody').innerHTML=`
     <div class="det" style="padding-bottom:2px">
       <div class="ic" style="background:${ant?'#FFE4E9':'#E2F0EA'}">${ant?'📄':'🧾'}</div>
@@ -1761,6 +2009,91 @@ function verSlot(i){
   abrir('shDet');
 }
 
+/* ─────────── animaciones ───────────
+   pago: confeti · gasto nuevo: check + el total sube contando + fuegos de signos $ */
+const sinMov=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FX_COL=['#12A070','#19C089','#F5B83D','#D7324E','#5B8DEF','#B26BF2','#FF8A3D'];
+function fxParticulas(crear,dur){
+  const cv=document.getElementById('fx'), ctx=cv.getContext('2d'), dpr=devicePixelRatio||1;
+  const w=innerWidth, h=innerHeight;
+  cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  let ps=[]; const t0=performance.now();
+  (function tick(t){
+    const e=t-t0; ctx.clearRect(0,0,w,h); crear(ps,w,h,e);
+    ps=ps.filter(p=>p.vida>0);
+    ps.forEach(p=>{
+      p.vy+=p.g; p.vx*=p.roce; p.vy*=p.roce; p.x+=p.vx; p.y+=p.vy; p.vida--; p.rot+=p.vr||0;
+      ctx.globalAlpha=Math.max(0,Math.min(1,p.vida/30)); ctx.fillStyle=p.c;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot||0);
+      if(p.txt){ ctx.font=`800 ${p.r}px Outfit,system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(p.txt,0,0); }
+      else ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);
+      ctx.restore();
+    });
+    ctx.globalAlpha=1;
+    if(e<dur||ps.length) requestAnimationFrame(tick); else ctx.clearRect(0,0,w,h);
+  })(t0);
+}
+/* confeti que cae desde arriba */
+function fxConfeti(){
+  if(sinMov()) return;
+  let listo=false;
+  fxParticulas((ps,w)=>{ if(listo) return; listo=true;
+    for(let i=0;i<110;i++) ps.push({x:Math.random()*w, y:-10-Math.random()*120,
+      vx:(Math.random()-.5)*2, vy:1.5+Math.random()*2, g:.04, roce:.99, r:4+Math.random()*4,
+      rot:Math.random()*6, vr:(Math.random()-.5)*.3, c:FX_COL[i%FX_COL.length], vida:150+Math.random()*60});
+  },0);
+}
+/* fuegos artificiales hechos de signos $ */
+function fxDolares(cx,cy){
+  if(sinMov()) return;
+  const disparos=[0,260,520]; let n=0;
+  fxParticulas((ps,w,h,e)=>{
+    while(n<disparos.length && e>=disparos[n]){
+      const x=n===0?cx:w*(.2+Math.random()*.6), y=n===0?cy:h*(.15+Math.random()*.3);
+      const c=['#12A070','#19C089','#F5B83D'][n%3]; n++;
+      for(let i=0;i<22;i++){ const a=i/22*Math.PI*2, v=2+Math.random()*2.2;
+        ps.push({txt:'$', x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, g:.05, roce:.975,
+          r:14+Math.random()*10, c, vida:60+Math.random()*20}); }
+    }
+  },700);
+}
+/* check verde "Guardada" en el centro */
+function fxCheck(txt){
+  const c=document.getElementById('fxChk');
+  document.getElementById('fxChkTx').textContent=txt;
+  c.classList.remove('on','off'); void c.offsetWidth; c.classList.add('on');
+  return new Promise(ok=>setTimeout(()=>{ c.classList.remove('on'); c.classList.add('off');
+    setTimeout(()=>{ c.classList.remove('off'); ok(); },250); }, sinMov()?500:1100));
+}
+/* el total de una tarjeta del inicio sube (o baja) contando */
+function fxContar(sel,desde,hasta){
+  const el=document.querySelector(sel); if(!el||desde===hasta) return null;
+  el.classList.remove('pulso'); void el.offsetWidth; el.classList.add('pulso');
+  if(sinMov()){ el.textContent=CLP(hasta); return el; }
+  const t0=performance.now(), ms=700;
+  el.textContent=CLP(desde);
+  (function f(t){ const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3);
+    el.textContent=CLP(Math.round(desde+(hasta-desde)*e)); if(k<1) requestAnimationFrame(f); })(t0);
+  /* seguro: si el teléfono pausa la animación, igual queda el total correcto */
+  setTimeout(()=>{ el.textContent=CLP(hasta); }, ms+150);
+  return el;
+}
+/* después de guardar un gasto nuevo: check, luego el número se mueve y estallan los $ */
+async function fxGastoNuevo(antes,txt){
+  /* mientras aparece el check, las tarjetas muestran el total de antes */
+  const a1=document.querySelector('[data-det="act"] .mo'), a0=document.querySelector('[data-det="ant"] .mo');
+  if(a1) a1.textContent=CLP(antes.act); if(a0) a0.textContent=CLP(antes.ant);
+  await fxCheck(txt);
+  if(vista!=='home') return;
+  const E=estado();
+  if(a1) a1.textContent=CLP(antes.act); if(a0) a0.textContent=CLP(antes.ant);
+  const el1=fxContar('[data-det="act"] .mo',antes.act,E.totalAct), el0=fxContar('[data-det="ant"] .mo',antes.ant,E.totalAnt);
+  if(!el1&&a1) a1.textContent=CLP(E.totalAct); if(!el0&&a0) a0.textContent=CLP(E.totalAnt);
+  const el=el1||el0;
+  if(el){ const b=el.getBoundingClientRect(); fxDolares(b.left+b.width/2,b.top+b.height/2); }
+  else fxDolares(innerWidth/2,innerHeight/3);
+}
+
 let tt;
 function aviso(msg){
   const t=document.getElementById('toast');
@@ -1780,8 +2113,10 @@ async function arrancar(){
     const ok=await bajarNube();
     if(!ok) aviso('No se pudo leer la hoja. Estás viendo la copia local.');
   } else { nubeEstado='off'; }
+  const mg=ordenarFijos();
   const n=materializar();
-  if(n){ guardar(); aviso(`Se registraron ${plural(n,'cargo automático','cargos automáticos')}.`); }
+  if(n||mg) guardar();
+  if(n) aviso(`Se registraron ${plural(n,'cargo automático','cargos automáticos')}.`);
   pintarNube(); paint();
 }
 
@@ -1818,7 +2153,7 @@ revisarVersion();
 document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState==='visible') revisarVersion();
   if(document.visibilityState!=='visible'||!urlNube()||subiendo) return;
-  if(await bajarNube()){ materializar(); paint(); pintarNube(); }
+  if(await bajarNube()){ const mg=ordenarFijos(); materializar(); if(mg) guardar(); paint(); pintarNube(); }
 });
 </script>
 </body>
