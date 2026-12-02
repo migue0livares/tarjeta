@@ -10,7 +10,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 20</title>
+<title>Control tarjeta Lider Bci · Versión 25</title>
+<!-- ícono: el iPhone usa icono-180.png al agregar la app a la pantalla de inicio -->
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -316,8 +319,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .monto.dev .vl,.monto.dev .cu{color:var(--grn)}
 .monto.dev .vl.cero{color:var(--placeholder)}
 /* aviso del teclado físico: solo en equipos con mouse (PC), no en el iPhone */
-.pista{display:none;text-align:center;font-size:11.5px;color:var(--fnt);font-weight:600;margin:10px 0 0}
-@media (hover:hover) and (pointer:fine){.pista{display:block}}
 .inp{width:100%;background:var(--card);border:none;border-radius:18px;padding:16px;
  font-size:15px;font-weight:600;font-family:inherit}
 .inp::placeholder{color:var(--fnt);font-weight:500}
@@ -343,12 +344,14 @@ select.inp{appearance:none;-webkit-appearance:none;
 .tgl .bx{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex:none;
  display:grid;place-items:center;font-size:12px;color:transparent;font-weight:800}
 .tgl[aria-pressed="true"] .bx{background:var(--grn);border-color:var(--grn);color:#fff}
-/* sugerencias de detalle: aprenden de tus compras anteriores */
-.sug{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-.sug:empty{display:none}
-.sug button{background:var(--card);border-radius:999px;padding:9px 13px;font-size:13px;font-weight:700;
- color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sug button:active{background:var(--press)}
+/* sugerencia de detalle: el resto de la palabra aparece en gris dentro del campo */
+.ghw{position:relative;background:var(--card);border-radius:18px}
+.ghw .inp{position:relative;background:transparent;padding-right:48px}
+.ghost{position:absolute;inset:0;padding:16px 48px 16px 16px;font-size:15px;font-weight:600;
+ color:var(--fnt);white-space:pre;overflow:hidden;pointer-events:none}
+.ghost i{font-style:normal;visibility:hidden}
+.ghok{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;
+ border-radius:12px;background:var(--press2);font-size:17px;font-weight:800;color:var(--ink)}
 .fijo{margin:9px 0 0;padding:13px 15px;background:var(--card);border-radius:14px;
  font-size:13px;line-height:1.55;font-weight:600;color:var(--mut)}
 .fijo b{color:var(--ink)}
@@ -379,6 +382,86 @@ select.inp{appearance:none;-webkit-appearance:none;
 .cl .mo.pulso{animation:fxPulso .45s ease}
 @keyframes fxPulso{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ─────────── versión compacta (v24) ─────────── */
+.hd{padding:14px 18px 0}
+.hd>div:first-child{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.hd h1{font-size:18px} .hd p{margin:0;font-size:12px}
+.hd img{width:36px;height:36px} .cog{width:34px;height:34px;font-size:14px}
+.duo{margin:12px 16px 0;gap:9px}
+.cl{padding:13px 13px 12px;border-radius:18px}
+.cl .mo{margin-top:8px;font-size:24px}
+.cl .pg{margin-top:6px}
+.cl .pg .usd{color:var(--int);font-weight:800}
+.marcar{margin-top:9px}
+.cnt{margin-top:9px;padding:13px 15px;border-radius:18px;cursor:pointer}
+.cnt .ttl{margin-bottom:4px} .cnt .n{font-size:22px} .cnt .tag{padding:5px 10px}
+.bars{margin-top:10px;gap:4px} .bars button{height:10px;border-radius:5px}
+.cnt .s{margin-top:8px;font-size:12px}
+.cnt .leg{display:none} .cnt.verleg .leg{display:flex;margin-top:8px}
+.autos{margin-top:9px;padding:10px 14px;border-radius:18px}
+.autos .ic{width:32px;height:32px;font-size:15px;border-radius:11px}
+.autos .tx b{font-size:14px}
+.ult{padding-top:14px} .ult .uh{padding-bottom:4px}
+.sep{padding:12px 5px 8px}
+.mv{padding:9px 12px;margin-bottom:6px;gap:11px;border-radius:16px}
+.mv .ic{width:34px;height:34px;border-radius:12px;font-size:16px}
+.mv .i b{font-size:14px} .mv .i .f{font-size:11.5px;margin-top:1px}
+.mv .r b{font-size:15px} .mv .r span{margin-top:1px}
+.vermas{padding:11px}
+.kpi{padding:13px 16px;margin-top:9px} .kpi b{font-size:17px}
+.box{padding:14px 13px;margin-top:9px}
+/* hojas */
+.sh .grab{margin-top:8px}
+.sh .ph{padding:9px 16px 8px;gap:10px}
+.sh .ph h3{font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh .ph .x{width:32px;height:32px;border-radius:99px;background:var(--seg);font-size:13px;
+ display:grid;place-items:center;flex:none;color:var(--mut)}
+.sh .bd{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+.tipo{display:flex;gap:3px;background:var(--seg);border-radius:12px;padding:3px;flex:none}
+.tipo button{padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;color:var(--mut)}
+.tipo button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px var(--sombra)}
+.monto{padding:0 0 8px} .monto .vl{font-size:clamp(36px,10vw,44px)}
+.keys{gap:6px} .keys button{padding:10px 0;font-size:20px;border-radius:14px}
+/* en el PC escribes el monto con tu teclado: el teclado en pantalla sobra */
+@media (hover:hover) and (pointer:fine){#aKeys{display:none}}
+.inp{padding:13px 14px;border-radius:15px}
+select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%}
+.ghw{border-radius:15px}
+.ghost{padding:13px 48px 13px 14px}
+.fila3{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr);gap:6px;margin-top:8px}
+.fila3.sincuo{grid-template-columns:1fr 1fr}
+.fila3 .inp{padding-left:9px;padding-right:9px;font-size:13.5px;min-width:0}
+.fila3 select.inp{padding-right:20px;background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%}
+.fila3 .hora .inp{padding-right:28px}
+.fila3 .hora button{width:24px;height:24px;right:3px;font-size:12px}
+.mini{display:block;font-size:11px;font-weight:700;color:var(--mut)}
+.mini .inp{margin-top:4px}
+.pie{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.pie .tgl{margin-top:0;flex:1}
+.mon{display:flex;gap:3px;background:var(--seg);border-radius:15px;padding:3px;flex:none}
+.mon button{padding:0 14px;border-radius:12px;font-size:14px;font-weight:800;color:var(--mut)}
+.mon button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px var(--sombra)}
+.tgl{padding:11px 13px;border-radius:15px;margin-top:8px;gap:10px}
+.tgl .bx{width:22px;height:22px}
+.fijo{margin-top:8px;padding:10px 13px;font-size:12.5px}
+.nota{margin-top:8px;padding:9px 12px;font-size:12px;border-radius:12px}
+.btn{padding:14px;border-radius:15px;margin-top:10px}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns .btn{margin-top:0;flex:1}
+.btns .btn.danger{flex:0 0 auto;width:auto;padding-left:20px;padding-right:20px}
+/* detalle de una compra: ícono, nombre y monto en una sola fila */
+.det{padding:2px 0}
+.det .ic{width:48px;height:48px;font-size:22px;border-radius:16px;margin-bottom:9px}
+.det .mo{font-size:28px;margin-top:8px} .det .st{margin-top:8px}
+.det.fila{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left}
+.det.fila .ic{margin:0;width:44px;height:44px}
+.det.fila h2{font-size:16px;line-height:1.2}
+.det.fila .f{font-size:12px;margin-top:2px}
+.det.fila .dd{text-align:right}
+.det.fila .mo{margin:0;font-size:21px}
+.det.fila .st{margin-top:4px;font-size:10.5px;padding:4px 10px}
+.dl{margin-top:12px;padding:2px 15px;border-radius:18px}
+.dl .dr{padding:9px 0;font-size:13px}
 </style>
 </head>
 <body>
@@ -402,62 +485,58 @@ select.inp{appearance:none;-webkit-appearance:none;
 
 <div class="sh" id="shAdd"><div class="bk"></div><div class="pn">
   <div class="grab"></div>
-  <div class="ph"><h3 id="addTit">Nueva compra</h3><button data-cerrar>Cancelar</button></div>
+  <div class="ph"><h3 id="addTit">Nueva</h3>
+    <div class="tipo" id="aTipo">
+      <button type="button" data-tipo="compra" aria-pressed="true">Compra</button>
+      <button type="button" data-tipo="dev" aria-pressed="false">Devolución</button></div>
+    <button data-cerrar class="x" aria-label="Cancelar">✕</button></div>
   <div class="bd">
-    <div class="seg" id="aTipo" style="margin:4px 0 0">
-      <button type="button" data-tipo="compra" aria-pressed="true">🛒 Compra</button>
-      <button type="button" data-tipo="dev" aria-pressed="false">↩️ Devolución</button></div>
-    <select class="inp hidden" id="aRef" style="margin-top:8px" aria-label="Compra a la que corresponde"></select>
-    <p class="paso" id="aPaso1">1 · Cuánto pagaste</p>
+    <select class="inp hidden" id="aRef" style="margin-bottom:6px" aria-label="Compra a la que corresponde"></select>
     <div class="monto"><span class="cu" id="aCu">$</span><span class="vl cero" id="aVal">0</span></div>
     <div class="keys" id="aKeys"></div>
-    <p class="pista">También puedes escribir el monto con tu teclado · Enter para guardar</p>
-    <p class="paso">2 · Categoría</p>
-    <select class="inp" id="aCat"></select>
-    <div id="aDetZona">
-      <p class="paso">3 · Qué compraste</p>
-      <input type="text" class="inp" id="aDet" placeholder="Detalle de la compra"
-        autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-      <div class="sug" id="aSug"></div>
+    <select class="inp" id="aCat" style="margin-top:10px" aria-label="Categoría"></select>
+    <div id="aDetZona" style="margin-top:8px">
+      <div class="ghw"><span class="ghost" id="aGhost" aria-hidden="true"></span>
+        <input type="text" class="inp" id="aDet" placeholder="Qué compraste"
+          autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+        <button type="button" class="ghok hidden" id="aGhostOk" aria-label="Completar">→</button></div>
     </div>
     <!-- gastos fijos: sin detalle, el nombre se pone solo -->
     <div class="hidden" id="aFijo">
-      <div class="seg hidden" id="aCelu" style="margin:9px 0 0">
+      <div class="seg hidden" id="aCelu" style="margin:8px 0 0">
         <button type="button" data-celu="Celu Migue" aria-pressed="false">📱 Celu Migue</button>
         <button type="button" data-celu="Celu Coty" aria-pressed="false">📱 Celu Coty</button></div>
       <p class="fijo" id="aFijoTx"></p>
       <button class="tgl" id="aNeat" aria-pressed="true">
-        <span class="bx">✓</span><span>Pagado con NEAT · el monto incluye la comisión</span></button>
+        <span class="bx">✓</span><span>Pagado con NEAT (incluye comisión)</span></button>
     </div>
-    <button class="tgl" id="aAuto" aria-pressed="false">
-      <span class="bx">✓</span><span id="aAutoTx">Es un pago automático que se repite cada mes</span></button>
-    <p class="paso" id="aPasoF">Fecha, hora, cuotas y origen</p>
-    <div id="aFila">
-      <div class="fila2">
-        <input type="date" class="inp" id="aFec" aria-label="Fecha">
-        <div class="hora"><input type="time" class="inp" id="aHor" aria-label="Hora (opcional)">
-          <button type="button" id="aHorX" aria-label="Quitar hora">✕</button></div>
-      </div>
-      <select class="inp" id="aCuo" style="margin-top:9px">
+    <div id="aFila" class="fila3">
+      <input type="date" class="inp" id="aFec" aria-label="Fecha">
+      <div class="hora"><input type="time" class="inp" id="aHor" aria-label="Hora (opcional)">
+        <button type="button" id="aHorX" aria-label="Quitar hora">✕</button></div>
+      <select class="inp" id="aCuo" aria-label="Cuotas">
         <option value="1">1 cuota</option><option value="3">3 cuotas</option>
         <option value="6">6 cuotas</option><option value="10">10 cuotas</option>
         <option value="12">12 cuotas</option><option value="24">24 cuotas</option>
       </select>
-      <select class="inp" id="aOrigen" style="margin-top:9px" aria-label="Nacional o internacional">
-        <option value="nac">🇨🇱 Nacional · en pesos</option>
-        <option value="int">🌎 Internacional · en dólares</option>
-      </select>
     </div>
-    <div class="hidden" id="aFilaDia">
-      <div class="fila2"><select class="inp" id="aDia"></select>
-        <div class="inp" style="color:var(--mut);font-weight:600">de cada mes</div></div>
-      <div id="aOrigenAuto"></div>
-      <p class="paso" style="margin-top:16px">Desde cuándo está vigente</p>
-      <input type="date" class="inp" id="aDesde">
+    <div class="hidden fila2" id="aFilaDia" style="margin-top:8px">
+      <label class="mini">Cobra el<select class="inp" id="aDia"></select></label>
+      <label class="mini">Vigente desde<input type="date" class="inp" id="aDesde"></label>
+    </div>
+    <!-- al final: pago automático y moneda -->
+    <div class="pie">
+      <button class="tgl" id="aAuto" aria-pressed="false">
+        <span class="bx">✓</span><span id="aAutoTx">Automático mensual</span></button>
+      <div class="mon" id="aMon">
+        <button type="button" data-mon="nac" aria-pressed="true">$</button>
+        <button type="button" data-mon="int" aria-pressed="false">US$</button></div>
     </div>
     <p class="nota hidden" id="aNota"></p>
-    <button class="btn go" id="aGuardar" disabled>Falta el monto</button>
-    <button class="btn danger hidden" id="aBorrar">Eliminar esta compra</button>
+    <div class="btns">
+      <button class="btn danger hidden" id="aBorrar">Eliminar</button>
+      <button class="btn go" id="aGuardar" disabled>Falta el monto</button>
+    </div>
   </div></div></div>
 
 <div class="toast" id="toast"></div>
@@ -550,6 +629,7 @@ const FIJOS={
    Calza con los 11 pagos revisados (ej. 70.390 + 978 = 71.368).
    En la app siempre se guarda y se suma el TOTAL; la cuenta real va en "n". */
 const NEAT=0.0139;
+const NEAT_HASTA='2026-12-02';
 function baseNeat(total){
   const b=Math.round(total/(1+NEAT));
   for(const x of [b,b-1,b+1,b-2,b+2]) if(x+Math.round(x*NEAT)===total) return x;
@@ -579,6 +659,9 @@ function ordenarFijos(){
       cambios++;
     }
     if(m.n>0){ const b=baseNeat(m.a); if(b!==m.n){ m.n=b; cambios++; } }
+    /* gastos fijos registrados hasta el 2 dic 2026: todos pagados con NEAT,
+       menos Entel de noviembre hacia atrás. Lo nuevo no se toca. */
+    else if(m.d<=NEAT_HASTA && !(m.c==='telefono' && m.d<'2026-12-01')){ m.n=baseNeat(m.a); cambios++; }
   });
   SUSCR.forEach(s=>{
     if(!FIJOS[s.c]) return;
@@ -851,7 +934,7 @@ function filaMov(m,idx,prog){
   const c=cat(m.c);
   return `<button class="mv${prog?' prog':''}${m.a<0?' dev':''}" ${prog?'':`data-i="${idx}"`}>
     <span class="ic" style="background:${c.col}">${c.em}</span>
-    <span class="i"><b>${m.t}</b><span class="f">${fLargo(m.d)}${m.h?` · ${m.h}`:''}</span><span class="c">${c.nm}</span></span>
+    <span class="i"><b>${m.t}</b><span class="f">${fLargo(m.d)}${m.h?` · ${m.h}`:''}</span></span>
     <span class="r"><b>${dinero(m)}</b><span>${etiqueta(m,prog)}${marcaDev(m,prog)}</span></span>
   </button>`;
 }
@@ -866,7 +949,8 @@ const bloqueInt=idx=>{const x=intIdx(idx);
   return x.length ? sepInt(x.map(i=>MOVS[i]))+x.map(i=>filaMov(MOVS[i],i)).join('') : ''};
 const filasCiclo=idx=>nacIdx(idx).map(i=>filaMov(MOVS[i],i)).join('')+bloqueInt(idx);
 /* línea de la tarjeta del inicio con lo internacional del ciclo */
-const lineaInt=l=>{const u=totalUSD(l); return internacionales(l).length?`<br>🌎 <b>${USD(u)}</b> aparte`:''};
+/* los dólares se pagan aparte (el PAC solo paga los pesos), por eso no se suman al total */
+const lineaInt=l=>{const u=totalUSD(l); return internacionales(l).length?`<br><span class="usd">+ ${USD(u)}</span> aparte`:''};
 
 function home(){
   const E=estado();
@@ -894,19 +978,16 @@ function home(){
       <div class="per">${fCorto(E.C.ant.ini)} al ${fCorto(E.C.ant.fin)}</div>
       <div class="mo num">${CLP(E.totalAnt)}</div>
       <div class="pg">${pagadoAnt
-        ? `<b style="color:var(--gdk)">✓ Pagado</b><br>Venció el ${E.C.ant.vence.getDate()} de ${MES[E.C.ant.vence.getMonth()]}`
-        : `A pagar el<br><b>${E.C.ant.vence.getDate()} de ${MES[E.C.ant.vence.getMonth()]}</b><br>`+
-          (E.diasPago<0?`<b class="urg">Venció hace ${plural(-E.diasPago,'día','días')}</b>`
+        ? `<b style="color:var(--gdk)">✓ Pagado</b>`
+        : (E.diasPago<0?`<b class="urg">Venció hace ${plural(-E.diasPago,'día','días')}</b>`
             :E.diasPago===0?'<b class="urg">Vence hoy</b>'
-            :`<b${urg?' class="urg"':''}>Faltan ${plural(E.diasPago,'día','días')}</b>`)+
-          (E.cuotaAnt?`<br>incluye cuota ${CLP(E.cuotaAnt)}`:'')}${lineaInt(E.ant)}</div>
+            :`<b${urg?' class="urg"':''}>Vence en ${plural(E.diasPago,'día','días')}</b>`)}${lineaInt(E.ant)}</div>
       <button class="marcar${pagadoAnt?' off':''}" id="bPagar">
         ${pagadoAnt?'Desmarcar pago':'Marcar como pagado'}</button></div>
     <div class="cl b" data-det="act"><div class="lb">Ciclo actual</div>
       <div class="per">${fCorto(E.C.act.ini)} al ${fCorto(E.C.act.fin)}</div>
       <div class="mo num">${CLP(E.totalAct)}</div>
-      <div class="pg">A pagar el<br><b>${E.C.act.vence.getDate()} de ${MES[E.C.act.vence.getMonth()]}</b>
-        ${E.cuota?`<br>incluye cuota ${CLP(E.cuota)}`:''}${lineaInt(E.act)}</div></div>
+      <div class="pg">Se paga el <b>${E.C.act.vence.getDate()} de ${MES[E.C.act.vence.getMonth()]}</b>${lineaInt(E.act)}</div></div>
   </div>
 
   <div class="cnt${listo?' listo':''}">
@@ -1183,10 +1264,10 @@ function verDetalle(i){
     ? `${E.C.ant.vence.getDate()} de ${MES[E.C.ant.vence.getMonth()]}`
     : `${E.C.act.vence.getDate()} de ${MES[E.C.act.vence.getMonth()]}`]);
   document.getElementById('detBody').innerHTML=`
-    <div class="det"><div class="ic" style="background:${c.col}">${c.em}</div>
-      <h2>${m.t}</h2><div class="f">${fLargo(m.d)}${m.h?` · ${m.h}`:''}</div>
-      <div class="mo num${m.a<0?' neg':''}">${dinero(m)}</div>
-      <span class="st ${facturado?'ok':'pr'}">${facturado?'Ya facturada':'Por facturar'}</span></div>
+    <div class="det fila"><div class="ic" style="background:${c.col}">${c.em}</div>
+      <div><h2>${m.t}</h2><div class="f">${fLargo(m.d)}${m.h?` · ${m.h}`:''}</div></div>
+      <div class="dd"><div class="mo num${m.a<0?' neg':''}">${dinero(m)}</div>
+      <span class="st ${facturado?'ok':'pr'}">${facturado?'Facturada':'Por facturar'}</span></div></div>
     <div class="dl">${rows.map(r=>`<div class="dr"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>
     <button class="btn dark" id="dEditar">${m.a<0?'Editar devolución':'Editar compra'}</button>`;
   abrir('shDet');
@@ -1227,7 +1308,6 @@ function tipoDev(on){
     b.setAttribute('aria-pressed', (b.dataset.tipo==='dev')===on));
   document.querySelector('#shAdd .monto').classList.toggle('dev',on);
   pintarMonto();
-  document.getElementById('aPaso1').textContent = on?'1 · Cuánto te devolvieron':'1 · Cuánto pagaste';
   /* una devolución es siempre en 1 cuota y nunca es pago automático */
   if(on) elCuo.value='1';
   elCuo.classList.toggle('hidden',on||aInt);
@@ -1237,8 +1317,7 @@ function tipoDev(on){
   pasoF();
   if(typeof pintarSug==='function') pintarSug();
   const t=document.getElementById('addTit');
-  if(aEdit!==null) t.textContent = on?'Editar devolución':'Editar compra';
-  else if(!aAuto) t.textContent = on?'Nueva devolución':'Nueva compra';
+  if(!aAuto) t.textContent = aEdit!==null ? 'Editar' : 'Nueva';
 }
 /* menú de compras para asociar la devolución: las de los últimos 3 ciclos, más nueva primero */
 const elRef=document.getElementById('aRef');
@@ -1266,7 +1345,7 @@ document.getElementById('aTipo').onclick=e=>{
 const opCat=c=>`<option value="${c.id}">${c.em}  ${c.nm}</option>`;
 elCat.innerHTML='<option value="">Elegir categoría</option>'+
   CATS.filter(c=>!FIJOS[c.id]).map(opCat).join('')+
-  '<optgroup label="──────  Gastos fijos  ──────">'+
+  '<optgroup label="Gastos fijos ────────────────">'+
   CATS.filter(c=>FIJOS[c.id]).map(opCat).join('')+'</optgroup>';
 
 /* ─── gastos fijos en el formulario ─── */
@@ -1335,25 +1414,44 @@ function sugerencias(){
   });
   return lista.sort((a,b)=>b.p-a.p).slice(0,6).map(x=>x.e);
 }
+/* la mejor sugerencia que empieza con lo que escribiste */
+let aGhost=null;
+const escH=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function pintarSug(){
-  const z=document.getElementById('aSug');
-  z.innerHTML='';
-  if(aDev || esFijoAlta()) return;
-  sugerencias().forEach(e=>{
-    const b=document.createElement('button');
-    b.type='button'; b.textContent=e.t;
-    b.onclick=()=>{
-      elDet.value=e.t;
-      /* si aún no elegiste categoría, usa la que más usaste con ese detalle */
-      if(!elCat.value){
-        const c=Object.entries(e.cats).sort((a,b)=>b[1]-a[1])[0];
-        if(c) elCat.value=c[0];
-      }
-      pintarSug(); revisarAlta();
-    };
-    z.appendChild(b);
-  });
+  const g=document.getElementById('aGhost'), ok=document.getElementById('aGhostOk');
+  const v=elDet.value, q=sinTilde(v);
+  aGhost=null;
+  if(q && !aDev && !esFijoAlta()) aGhost=sugerencias().find(e=>sinTilde(e.t).startsWith(q))||null;
+  /* solo si el cursor está al final, para no tapar lo que escribes */
+  if(aGhost && elDet.selectionEnd!==null && elDet.selectionEnd<v.length) aGhost=null;
+  g.innerHTML = aGhost ? `<i>${escH(v)}</i>${escH(aGhost.t.slice(v.length))}` : '';
+  ok.classList.toggle('hidden',!aGhost);
 }
+function aceptarSug(){
+  if(!aGhost) return false;
+  const e=aGhost; elDet.value=e.t;
+  /* si aún no elegiste categoría, usa la que más usaste con ese detalle */
+  if(!elCat.value){
+    const c=Object.entries(e.cats).sort((a,b)=>b[1]-a[1])[0];
+    if(c) elCat.value=c[0];
+  }
+  pintarSug(); revisarAlta(); return true;
+}
+document.getElementById('aGhostOk').addEventListener('pointerdown',e=>e.preventDefault());
+document.getElementById('aGhostOk').onclick=()=>{ aceptarSug(); elDet.focus(); };
+elDet.addEventListener('keydown',e=>{
+  const fin=elDet.selectionStart===elDet.value.length;
+  if((e.key==='Tab'&&!e.shiftKey) || (e.key==='ArrowRight'&&fin)){
+    if(aceptarSug()) e.preventDefault();
+  } else if(e.key==='Enter'){
+    e.preventDefault();
+    if(aceptarSug()) return;
+    if(!elGua.disabled) elGua.click(); else aviso(elGua.textContent+'.');
+  }
+});
+elDet.addEventListener('blur',()=>{ document.getElementById('aGhost').innerHTML='';
+  document.getElementById('aGhostOk').classList.add('hidden'); });
+elDet.addEventListener('focus',pintarSug);
 elDet.addEventListener('input',pintarSug);
 elCat.addEventListener('input',()=>{ pintarSug(); revisarAlta(); });
 
@@ -1370,17 +1468,16 @@ function pintarMonto(){
   document.getElementById('aCu').textContent = (aDev?'−':'')+(aInt?'US$':'$');
 }
 /* título del paso de fecha: dice "cuotas" solo cuando el selector de cuotas se ve */
+/* fecha, hora y cuotas van en una fila; sin cuotas, fecha y hora se reparten el ancho */
 function pasoF(){
-  if(aAuto) return;
-  document.getElementById('aPasoF').textContent =
-    (aDev||aInt) ? 'Fecha, hora y origen' : 'Fecha, hora, cuotas y origen';
+  document.getElementById('aFila').classList.toggle('sincuo',aDev||aInt);
 }
 function origenInt(on){
   /* cambiar de moneda conserva el número escrito: $53 pasa a US$53,00 y al revés */
   if(on&&!aInt) aMonto=Math.min(aMonto*100,99999999);
   else if(!on&&aInt) aMonto=Math.round(aMonto/100);
   aInt=on;
-  document.getElementById('aOrigen').value = on?'int':'nac';
+  document.querySelectorAll('#aMon button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mon==='int')===on));
   /* en dólares la tecla "000" pasa a ser "00" (centavos) */
   const k3=document.querySelector('#aKeys button[data-k="000"],#aKeys button[data-k="00"]');
   if(k3){ k3.dataset.k=on?'00':'000'; k3.textContent=k3.dataset.k; }
@@ -1390,8 +1487,9 @@ function origenInt(on){
   pasoF();
   pintarMonto();
 }
-document.getElementById('aOrigen').onchange=e=>{
-  origenInt(e.target.value==='int'); revisarAlta();
+document.getElementById('aMon').onclick=e=>{
+  const b=e.target.closest('[data-mon]'); if(!b) return;
+  origenInt(b.dataset.mon==='int'); revisarAlta();
 };
 
 /* una tecla del monto, venga del botón en pantalla o del teclado físico */
@@ -1489,23 +1587,21 @@ function revisarAlta(){
     const cuenta = aInt ? aMonto/100*DOLAR_REF>=MIN_TX : aMonto>=MIN_TX;
     const fmt = n => aInt ? USD(n/100) : CLP(n);
     elNota.classList.remove('hidden');
+    const quedaria=`${Math.min(E.hechas+(aEdit===null?1:0),META)} de ${META}`;
+    const justo=justoUSD(aMonto/100)&&aInt?`<br><span class="justo">⚠️ ${AVISO_JUSTO}</span>`:'';
     if(aDev && !aAuto){
-      elNota.innerHTML = `Se guarda como <b>${fmt(-aMonto)}</b> y se resta del total ${aInt?'internacional':'del ciclo'} de esa fecha. No suma al contador.`;
-    } else if(aInt && !aAuto){
-      elNota.innerHTML = `Se paga aparte, en dólares: <b>no se suma</b> al total en pesos del ciclo. `+
-        (cuenta ? `Suma al contador: quedarías en <b>${Math.min(E.hechas+(aEdit===null?1:0),META)} de ${META}</b>.`+
-                  (justoUSD(aMonto/100)?`<br><span class="justo">⚠️ ${AVISO_JUSTO}</span>`:'')
-                : `No suma al contador: equivale a menos de ${CLP(MIN_TX)} (dólar de referencia ${CLP(DOLAR_REF)}).`);
+      elNota.innerHTML = `Resta ${fmt(-aMonto)} del total ${aInt?'en dólares':'del ciclo'} · no suma al contador`;
     } else if(aAuto){
-      elNota.innerHTML = (aInt?'Se cobra en dólares y va al estado de cuenta internacional. El monto es aproximado: el banco convierte desde pesos y cambia un poco cada mes. ':'')+(cuenta
-        ? `Se va a proyectar cada mes el día ${elDia.value} y <b>sumará al contador</b>.`
-        : `Se va a proyectar cada mes, pero <b>no suma al contador</b> por estar bajo los ${CLP(MIN_TX)}.`);
+      elNota.innerHTML = `Se repite el día ${elDia.value}${aInt?' · en dólares, aprox.':''} · `+
+        (cuenta?'<b>suma</b> al contador':'no suma al contador')+justo;
+    } else if(aInt){
+      elNota.innerHTML = `En dólares, se paga aparte · `+
+        (cuenta?`suma al contador: <b>${quedaria}</b>`:`no suma al contador`)+justo;
     } else {
       const q=+elCuo.value;
       elNota.innerHTML = cuenta
-        ? `Suma al contador: quedarías en <b>${Math.min(E.hechas+(aEdit===null?1:0),META)} de ${META}</b>.`+
-          (q>1?` Al ser en ${q} cuotas, cuenta una sola vez.`:'')
-        : `No suma al contador: está bajo los ${CLP(MIN_TX)}.`;
+        ? `✓ Suma al contador: <b>${quedaria}</b>`+(q>1?` · cuenta una vez`:'')
+        : `No suma al contador (menos de ${CLP(MIN_TX)})`;
     }
   } else elNota.classList.add('hidden');
 }
@@ -1514,17 +1610,15 @@ function modoAuto(on){
   aAuto=on; elAuto.setAttribute('aria-pressed',on);
   document.getElementById('aFila').classList.toggle('hidden',on);
   document.getElementById('aFilaDia').classList.toggle('hidden',!on);
-  document.getElementById('aPasoF').textContent = 'Qué día cobra'; if(!on) pasoF();
+  pasoF();
+  if(aEdit===null && aSus===null) document.getElementById('addTit').textContent = on?'Nuevo pago automático':'Nueva';
   /* los pagos automáticos no tienen devolución: el selector se oculta */
   document.getElementById('aTipo').classList.toggle('hidden',on);
   if(on && aDev) tipoDev(false);
-  /* el menú Nacional/Internacional se muestra en ambos modos: se mueve a la fila visible */
-  const o=document.getElementById('aOrigen');
-  if(on) document.getElementById('aOrigenAuto').appendChild(o); else elCuo.after(o);
 }
 function nuevaCompra(auto){
   aEdit=null; aSus=null; origenInt(false); aMonto=0;
-  document.getElementById('addTit').textContent=auto?'Nuevo pago automático':'Nueva compra';
+  document.getElementById('addTit').textContent=auto?'Nuevo pago automático':'Nueva';
   elDet.value=''; elCat.value=''; elCuo.value='1'; elFec.value=iso(hoy());
   aCelu=''; aNeat=true;
   aHorTocada=false; horaPorDefecto();
@@ -1547,7 +1641,7 @@ function editarSuscr(i){
 function editar(i){
   const m=MOVS[i];
   aEdit=i; aSus=null;
-  document.getElementById('addTit').textContent='Editar compra';
+  document.getElementById('addTit').textContent='Editar';
   elDet.value=m.t; elCat.value=m.c; elCuo.value=String(m.q); elFec.value=m.d;
   aCelu=/coty/i.test(m.t)?'Celu Coty':(/migue/i.test(m.t)?'Celu Migue':'');
   aNeat=!!m.n;
@@ -1637,6 +1731,9 @@ document.getElementById('stage').addEventListener('click',e=>{
   if(dd){ verDia(dd.dataset.dia); return; }
   const sl=e.target.closest('[data-slot]');
   if(sl){ verSlot(+sl.dataset.slot); return; }
+  /* tocar el contador muestra u oculta qué significa cada color */
+  const cn=e.target.closest('.cnt');
+  if(cn){ cn.classList.toggle('verleg'); return; }
   const mv=e.target.closest('[data-i]');
   if(mv) verDetalle(+mv.dataset.i);
 });
@@ -1838,19 +1935,16 @@ function verAjustes(){
       <div class="dr"><span>Último guardado</span><span>${guardadoEl}</span></div>
       <div class="dr"><span>Espacio usado</span><span>${peso} KB</span></div></div>
     <button class="btn dark" id="cfgExp">Copiar movimientos APP</button>
-    <p class="nota" style="margin-top:9px;background:var(--card);color:var(--mut)">Copia todos tus movimientos en texto, ciclo por ciclo,
-      para <b>compararlos con el estado de cuenta PDF</b>. Incluye devoluciones, compras internacionales,
-      cuotas, ciclos marcados como pagados y pagos automáticos. También sirve como respaldo:
-      se puede pegar en "Restaurar desde respaldo".</p>
-    <button class="btn" style="background:var(--card);color:var(--ink)" id="cfgImp">Restaurar desde respaldo</button>
-    <button class="btn danger" id="cfgReset">Volver a los datos de ejemplo</button>
+    <p class="nota" style="background:var(--card);color:var(--mut)">Texto para comparar con el estado de cuenta PDF. También sirve como respaldo.</p>
+    <div class="btns">
+      <button class="btn danger" id="cfgReset">Datos de ejemplo</button>
+      <button class="btn" style="background:var(--card);color:var(--ink)" id="cfgImp">Restaurar respaldo</button></div>
     <div class="hidden" id="cfgZona" style="margin-top:14px">
       <p class="paso">Pega aquí tu respaldo o tus movimientos APP</p>
       <textarea class="ta" id="cfgTa" placeholder='Pega el texto completo de "Copiar movimientos APP" o un respaldo antiguo {"v":1,...}'></textarea>
       <button class="btn go" id="cfgOk">Restaurar</button>
     </div>
-    <p class="nota" style="margin-top:14px">Guarda tus movimientos APP en tus notas de vez en cuando.
-      Si borras el historial de Safari o desinstalas la app, los datos se pierden.</p>`;
+`;
   abrir('shDet');
 
   document.getElementById('cfgTema').onclick=e=>{
