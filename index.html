@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 25</title>
+<title>Control tarjeta Lider Bci · Versión 26</title>
 <!-- ícono: el iPhone usa icono-180.png al agregar la app a la pantalla de inicio -->
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -495,6 +495,11 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
     <div class="monto"><span class="cu" id="aCu">$</span><span class="vl cero" id="aVal">0</span></div>
     <div class="keys" id="aKeys"></div>
     <select class="inp" id="aCat" style="margin-top:10px" aria-label="Categoría"></select>
+    <!-- Supermercado (Lider): pedido del depa, de Hualqui u otra compra -->
+    <div class="seg hidden" id="aPed" style="margin:8px 0 0">
+      <button type="button" data-ped="Depa" aria-pressed="false">🏠 Depa</button>
+      <button type="button" data-ped="Hualqui" aria-pressed="false">👵 Hualqui</button>
+      <button type="button" data-ped="Otro" aria-pressed="false">✏️ Otro</button></div>
     <div id="aDetZona" style="margin-top:8px">
       <div class="ghw"><span class="ghost" id="aGhost" aria-hidden="true"></span>
         <input type="text" class="inp" id="aDet" placeholder="Qué compraste"
@@ -1354,7 +1359,19 @@ const elCelu=document.getElementById('aCelu');
 const elNeat=document.getElementById('aNeat');
 const esFijoAlta=()=>!!FIJOS[elCat.value] && !aDev;
 /* el nombre que se va a guardar: el detalle escrito, o el estándar si es gasto fijo */
+/* pedidos de Lider: Depa y Hualqui se guardan con nombre fijo; «Otro» usa el detalle */
+let aPed='';
+const elPed=document.getElementById('aPed');
+const pedVisible=()=>elCat.value==='lider' && !aDev;
+const pedFijo=()=>pedVisible() && (aPed==='Depa'||aPed==='Hualqui');
+const pedDe=t=>/^pedido depa$/i.test((t||'').trim())?'Depa':/^pedido hualqui$/i.test((t||'').trim())?'Hualqui':'';
+elPed.onclick=e=>{
+  const b=e.target.closest('[data-ped]'); if(!b) return;
+  aPed=b.dataset.ped; revisarAlta();
+  if(aPed==='Otro') elDet.focus();
+};
 function tituloAlta(){
+  if(pedFijo()) return 'Pedido '+aPed;
   if(!esFijoAlta()) return elDet.value.trim();
   const f=FIJOS[elCat.value];
   if(f.celus) return aCelu ? aCelu+' (Entel)' : '';
@@ -1363,7 +1380,9 @@ function tituloAlta(){
 const neatVisible=()=>esFijoAlta() && !aAuto && !aInt;
 function pintarFijo(){
   const fijo=esFijoAlta(), f=FIJOS[elCat.value];
-  document.getElementById('aDetZona').classList.toggle('hidden',fijo);
+  elPed.classList.toggle('hidden',!pedVisible());
+  elPed.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ped===aPed));
+  document.getElementById('aDetZona').classList.toggle('hidden',fijo||pedFijo());
   document.getElementById('aFijo').classList.toggle('hidden',!fijo);
   if(!fijo) return;
   elCelu.classList.toggle('hidden',!f.celus);
@@ -1421,7 +1440,7 @@ function pintarSug(){
   const g=document.getElementById('aGhost'), ok=document.getElementById('aGhostOk');
   const v=elDet.value, q=sinTilde(v);
   aGhost=null;
-  if(q && !aDev && !esFijoAlta()) aGhost=sugerencias().find(e=>sinTilde(e.t).startsWith(q))||null;
+  if(q && !aDev && !esFijoAlta() && !pedFijo()) aGhost=sugerencias().find(e=>sinTilde(e.t).startsWith(q))||null;
   /* solo si el cursor está al final, para no tapar lo que escribes */
   if(aGhost && elDet.selectionEnd!==null && elDet.selectionEnd<v.length) aGhost=null;
   g.innerHTML = aGhost ? `<i>${escH(v)}</i>${escH(aGhost.t.slice(v.length))}` : '';
@@ -1620,7 +1639,7 @@ function nuevaCompra(auto){
   aEdit=null; aSus=null; origenInt(false); aMonto=0;
   document.getElementById('addTit').textContent=auto?'Nuevo pago automático':'Nueva';
   elDet.value=''; elCat.value=''; elCuo.value='1'; elFec.value=iso(hoy());
-  aCelu=''; aNeat=true;
+  aCelu=''; aNeat=true; aPed='';
   aHorTocada=false; horaPorDefecto();
   elDia.value=String(hoy().getDate()); document.getElementById('aDesde').value=iso(hoy());
   modoAuto(!!auto); tipoDev(false);
@@ -1633,6 +1652,7 @@ function editarSuscr(i){
   document.getElementById('addTit').textContent='Editar pago automático';
   elDet.value=s.t; elCat.value=s.c; elDia.value=String(s.dia);
   aCelu=/coty/i.test(s.t)?'Celu Coty':(/migue/i.test(s.t)?'Celu Migue':''); aNeat=true;
+  aPed=s.c==='lider' ? (pedDe(s.t)||'Otro') : '';
   document.getElementById('aDesde').value=s.desde||iso(hoy());
   modoAuto(true); pintarMonto();
   document.getElementById('aBorrar').classList.remove('hidden');
@@ -1644,6 +1664,8 @@ function editar(i){
   document.getElementById('addTit').textContent='Editar';
   elDet.value=m.t; elCat.value=m.c; elCuo.value=String(m.q); elFec.value=m.d;
   aCelu=/coty/i.test(m.t)?'Celu Coty':(/migue/i.test(m.t)?'Celu Migue':'');
+  /* un pedido antiguo con otro nombre queda en «Otro»: no se renombra solo */
+  aPed=m.c==='lider' ? (pedDe(m.t)||'Otro') : '';
   aNeat=!!m.n;
   elHor.value=m.h||''; aHorTocada=true;
   modoAuto(false); origenInt(esInt(m));
