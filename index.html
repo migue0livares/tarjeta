@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 34</title>
+<title>Control tarjeta Lider Bci · Versión 36</title>
 <!-- ícono: el iPhone usa icono-180.png al agregar la app a la pantalla de inicio -->
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -523,6 +523,16 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
 #busRes{margin:10px 16px 0}
 .bus-tot{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:var(--mut);padding:0 5px 8px}
 .bus-tot b{color:var(--ink)}
+.masbtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:12px 14px;
+ background:var(--card);border-radius:15px;text-align:left}
+.masbtn .t{font-size:13px;font-weight:800;flex:none}
+.masbtn .r{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--mut);text-align:right;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.masbtn i{font-style:normal;color:var(--mut);font-size:12px;transition:transform .2s}
+.masbtn[aria-expanded="true"] i{transform:rotate(180deg)}
+#aMasBody{margin-top:8px}
+#aMasBody .fila3,#aMasBody .pie{margin-top:0}
+#aMasBody .pie{margin-top:8px}
 .borr{display:flex;align-items:center;gap:10px;background:var(--corte);color:var(--corte-ink);
  border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:12.5px;font-weight:700;line-height:1.35}
 .borr span{flex:1;min-width:0}
@@ -599,6 +609,10 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
       <button class="tgl" id="aNeat" aria-pressed="true">
         <span class="bx">✓</span><span>Pagado con NEAT (incluye comisión)</span></button>
     </div>
+    <!-- fecha, hora, cuotas, automático y moneda: plegado, con un resumen de lo elegido -->
+    <button type="button" class="masbtn" id="aMasBtn" aria-expanded="false">
+      <span class="t">Fecha y pago</span><span class="r" id="aMasRes"></span><i>▾</i></button>
+    <div class="hidden" id="aMasBody">
     <div id="aFila" class="fila3">
       <input type="date" class="inp" id="aFec" aria-label="Fecha">
       <div class="hora"><input type="time" class="inp" id="aHor" aria-label="Hora (opcional)">
@@ -620,6 +634,7 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
       <div class="mon" id="aMon">
         <button type="button" data-mon="nac" aria-pressed="true">$</button>
         <button type="button" data-mon="int" aria-pressed="false">US$</button></div>
+    </div>
     </div>
     <p class="nota hidden" id="aNota"></p>
     <div class="btns">
@@ -968,7 +983,8 @@ const totalUSD=l=>Math.round(internacionales(l).reduce((s,m)=>s+m.a,0)*100)/100;
 /* el contador de comisión cero: una compra internacional cuenta si
    equivale a $5.000 o más, usando un dólar de referencia */
 const DOLAR_REF=950;
-const cuentaTx=m=>m.a>0 && (esInt(m) ? m.a*DOLAR_REF>=MIN_TX : m.a>=MIN_TX);
+/* x:1 = cargo del banco (ej. traspaso de deuda en dólares): suma al total pero no es una compra */
+const cuentaTx=m=>m.a>0 && !m.x && (esInt(m) ? m.a*DOLAR_REF>=MIN_TX : m.a>=MIN_TX);
 /* el banco no publica qué dólar usa para los $5.000: bajo este monto en USD la compra queda justa */
 const USD_SEGURO=6;
 const justoUSD=usd=>usd*DOLAR_REF>=MIN_TX && usd<USD_SEGURO;
@@ -1482,7 +1498,7 @@ function verDetalle(i){
     if(m.auto) rows.push(['Tipo','Suscripción mensual']);
     devsDe(m).forEach(x=>rows.push(['↩️ Devuelto', `${dinero({...x,a:-x.a})} el ${fCorto(aFecha(x.d))}`]));
   }
-  rows.push(['Suma al contador', m.a<0?'No, es una devolución'
+  rows.push(['Suma al contador', m.a<0?'No, es una devolución' : m.x?'No, es un cargo del banco'
     : cuentaTx(m)?(esInt(m)&&justoUSD(m.a)?'Sí, pero justo en el límite ⚠️':'Sí'):`No, es menos de ${CLP(MIN_TX)}`]);
   rows.push([(m.a<0?'Se descuenta en el pago del':'Se paga el')+(esInt(m)?' (en dólares)':''), facturado
     ? `${E.C.ant.vence.getDate()} de ${MES[E.C.ant.vence.getMonth()]}`
@@ -1518,7 +1534,7 @@ function horaPorDefecto(){
 }
 elHor.addEventListener('input',()=>{aHorTocada=true});
 elFec.addEventListener('input',horaPorDefecto);
-document.getElementById('aHorX').onclick=()=>{elHor.value='';aHorTocada=true};
+document.getElementById('aHorX').onclick=()=>{elHor.value='';aHorTocada=true;revisarAlta()};
 elDia.innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">Día ${i+1}</option>`).join('');
 elAuto.onclick=()=>{ modoAuto(!aAuto); revisarAlta(); };
 
@@ -1870,8 +1886,29 @@ elDonde.addEventListener('keydown',e=>{
   if(!elGua.disabled) elGua.click(); else aviso(elGua.textContent+'.');
 });
 
+/* ─── «Fecha y pago»: plegado; el resumen dice lo que está elegido ─── */
+let aMas=false;
+function abrirMas(on){
+  aMas=on;
+  document.getElementById('aMasBody').classList.toggle('hidden',!on);
+  document.getElementById('aMasBtn').setAttribute('aria-expanded',on);
+}
+document.getElementById('aMasBtn').onclick=()=>abrirMas(!aMas);
+function pintarMas(){
+  const p=[];
+  if(aAuto) p.push(`Automático · día ${elDia.value}`);
+  else {
+    const f=elFec.value, h=iso(hoy()), ay=iso(new Date(hoy().getTime()-864e5));
+    p.push((f===h?'Hoy':f===ay?'Ayer':f?fCorto(aFecha(f)):'Sin fecha')+(elHor.value?' '+elHor.value:''));
+    if(!aDev && !aInt) p.push(elCuo.value==='1'?'1 cuota':elCuo.value+' cuotas');
+  }
+  p.push(aInt?'Dólares':'Pesos');
+  document.getElementById('aMasRes').textContent=p.join(' · ');
+}
+elHor.addEventListener('input',pintarMas);
+
 function revisarAlta(){
-  pintarFijo(); pintarPago(); pintarTiendas();
+  pintarFijo(); pintarPago(); pintarTiendas(); pintarMas();
   const elSig=document.getElementById('aSig');
   elSig.disabled=!aMonto; elSig.textContent=aMonto?'Siguiente →':'Escribe el monto';
   const ok = aMonto>0 && elCat.value && tituloAlta();
@@ -2011,6 +2048,7 @@ function nuevaCompra(auto){
   document.getElementById('aBorr').classList.add('hidden');
   limpiarAlta(auto);
   if(!auto) restaurarBorr();
+  abrirMas(!!auto);
   aCargando=false;
   irPaso(aMonto>0?2:1,false);
   abrir('shAdd'); pintarSug(); revisarAlta();
@@ -2026,7 +2064,7 @@ function editarSuscr(i){
   document.getElementById('aDesde').value=s.desde||iso(hoy());
   modoAuto(true); pintarMonto();
   document.getElementById('aBorrar').classList.remove('hidden');
-  irPaso(2,false);
+  irPaso(2,false); abrirMas(false);
   pintarSug(); revisarAlta(); abrir('shAdd');
 }
 function editar(i){
@@ -2047,7 +2085,7 @@ function editar(i){
   tipoDev(m.a<0);
   if(m.a<0) llenarRef(m.r||'');
   document.getElementById('aBorrar').classList.remove('hidden');
-  irPaso(2,false);
+  irPaso(2,false); abrirMas(false);
   pintarSug(); revisarAlta(); abrir('shAdd');
 }
 elGua.onclick=()=>{
@@ -2079,6 +2117,7 @@ elGua.onclick=()=>{
   else { const ant=MOVS[aEdit];
     if(!aDev && !aInt){ if(!FIJOS[reg.c]) reg.n=ant.n; if(ant.cu) reg.cu=ant.cu; }
     if(ant.auto) reg.auto=1;
+    if(ant.x) reg.x=1;
     /* si cambió la compra, sus devoluciones siguen apuntando a ella */
     if(ant.a>0){ const k0=claveMov(ant), k1=claveMov(reg);
       if(k0!==k1) MOVS.forEach(x=>{ if(x.a<0&&x.r===k0){ if(reg.a>0) x.r=k1; else delete x.r; } }); }
