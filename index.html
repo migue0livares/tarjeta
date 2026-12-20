@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 36</title>
+<title>Control tarjeta Lider Bci · Versión 38</title>
 <!-- ícono: el iPhone usa icono-180.png al agregar la app a la pantalla de inicio -->
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -722,12 +722,12 @@ const cat=id=>CATS.find(c=>c.id===id)||CATS[13];
    Los datos se guardan por id de categoría, así que cambiar los nombres
    no afecta a los movimientos ni a los respaldos antiguos. */
 const FIJOS={
-  agua:    {t:'Agua (Essbio)',       cli:'60206591'},
-  luz:     {t:'Luz (CGE)',           cli:'9662608'},
-  gas:     {t:'Gas (Lipigas)',       cli:'60093417'},
-  internet:{t:'Internet (Movistar)', cli:'16763790-6'},
-  telefono:{t:'Telefonía (Entel)',   cli:'16763790-6', celus:['Celu Migue','Celu Coty']},
-  gc:      {t:'Gastos comunes',      cli:'Arturo Pérez Canto 660 · depto 1106-1', lbl:'Departamento'},
+  agua:    {t:'Agua (Essbio)',       cli:'60206591', emp:'Essbio'},
+  luz:     {t:'Luz (CGE)',           cli:'9662608', emp:'CGE'},
+  gas:     {t:'Gas (Lipigas)',       cli:'60093417', emp:'Lipigas'},
+  internet:{t:'Internet (Movistar)', cli:'16763790-6', emp:'Movistar'},
+  telefono:{t:'Telefonía (Entel)',   cli:'16763790-6', celus:['Celu Migue','Celu Coty'], emp:'Entel'},
+  gc:      {t:'Gastos comunes',      cli:'Arturo Pérez Canto 660 · depto 1106-1', lbl:'Departamento', emp:'Edificio'},
   divid:   {t:'Dividendo'},
 };
 /* NEAT cobra 1,39% sobre la cuenta, redondeado al peso.
@@ -753,9 +753,20 @@ function nombreFijo(c,t){
 /* ordena los gastos fijos antiguos: les pone el nombre estándar y corrige
    la cuenta real (n) de los que ya la tenían. El monto total (a) NO se toca,
    así que las sumas, ciclos y cuotas quedan exactamente igual. */
+/* ─── tienda automática ───
+   Supermercado (Lider) → «Lider». Gastos fijos → «NEAT» si se pagaron por NEAT,
+   si no, la empresa (Essbio, CGE, Entel…). En lo demás, la tienda la eliges tú. */
+function tiendaAuto(m){
+  if(FIJOS[m.c] && !m.i) return m.n>0 ? 'NEAT' : (FIJOS[m.c].emp||'');
+  if(m.c==='lider') return 'Lider';
+  return '';
+}
 function ordenarFijos(){
   let cambios=0;
   MOVS.forEach(m=>{
+    /* la tienda no forma parte de la clave de la compra: cambiarla no rompe nada */
+    const ta=tiendaAuto(m);
+    if(ta && (FIJOS[m.c] ? m.w!==ta : !m.w)){ m.w=ta; cambios++; }
     if(!FIJOS[m.c] || !(m.a>0) || m.i) return;
     const t=nombreFijo(m.c,m.t);
     if(t!==m.t){
@@ -810,7 +821,8 @@ function materializar(){
     fechasSuscr(s,ini,h).forEach(f=>{
       const k=iso(f);
       if(MOVS.some(m=>m.d===k&&m.t===s.t)) return;
-      MOVS.push({c:s.c,t:s.t,d:k,a:s.a,q:1,n:0,auto:1,...(s.i?{i:1}:{})});
+      const prev=MOVS.filter(m=>m.t===s.t&&m.w).pop();
+      MOVS.push({c:s.c,t:s.t,d:k,a:s.a,q:1,n:0,auto:1,...(s.i?{i:1}:{}),...(prev?{w:prev.w}:{})});
       nuevos++;
     });
   });
@@ -1015,11 +1027,18 @@ function cicloIniDe(f){
 }
 /* número de cuota que corresponde a una compra en un ciclo dado.
    La cuota 1 cae en el ciclo SIGUIENTE al de la compra, y se acaba en la cuota q. */
+/* Excepción: las cuotas SIN interés de Mercado Libre (Mercado Pago) cobran la cuota 1
+   en el MISMO ciclo de la compra (boleta dic-2026: MERPAGO 0,00% · cuota 01/03).
+   Se reconoce sola por la tienda o el detalle. c1:1 / c1:0 en una compra fuerza una u otra
+   forma (lo uso al corregir con la boleta). Las demás compras siguen igual que antes. */
+const esML=m=>/mercado\s*libre|merpago|mercado\s*pago/i.test((m.w||'')+' '+(m.t||''));
+const cuotaMismoMes=m=>m.c1!==undefined ? !!m.c1 : esML(m);
 function nroCuota(m,r){
   if(!m.q||m.q<2) return 0;
   const o=cicloIniDe(aFecha(m.d));
   const n=(r.ini.getFullYear()-o.getFullYear())*12 + (r.ini.getMonth()-o.getMonth());
-  return (n>=1 && n<=m.q) ? n : 0;
+  const k=cuotaMismoMes(m) ? n+1 : n;
+  return (k>=1 && k<=m.q) ? k : 0;
 }
 const cuotasVivas=r=>MOVS.filter(m=>nroCuota(m,r)>0);
 const cuotasDe=r=>cuotasVivas(r).reduce((s,m)=>s+valorCuota(m),0);
@@ -1618,7 +1637,7 @@ function pintarFijo(){
   elPed.classList.toggle('hidden',!pedVisible());
   elPed.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ped===aPed));
   document.getElementById('aDetZona').classList.toggle('hidden',fijo||pedFijo());
-  document.getElementById('aDondeZona').classList.toggle('hidden',fijo||aAuto);
+  document.getElementById('aDondeZona').classList.toggle('hidden',fijo||aAuto||elCat.value==='lider');
   document.getElementById('aFijo').classList.toggle('hidden',!fijo);
   if(!fijo) return;
   elCelu.classList.toggle('hidden',!f.celus);
@@ -1627,6 +1646,8 @@ function pintarFijo(){
   elNeat.setAttribute('aria-pressed',aNeat);
   const t=tituloAlta();
   let h = t ? `Se guarda como <b>${t}</b>` : 'Elige cuál celular es';
+  const ta=tiendaAuto({c:elCat.value,n:neatVisible()&&aNeat?1:0});
+  if(ta) h+=` · tienda <b>${ta}</b>`;
   if(f.cli) h+=`<br>${f.lbl||'N° de cliente'}: <b>${f.cli}</b>`;
   if(neatVisible() && aNeat && aMonto>0){
     const b=baseNeat(aMonto);
@@ -1839,7 +1860,8 @@ function pintarPago(){
   const corte=f.getDate()>CORTE?new Date(f.getFullYear(),f.getMonth()+1,CORTE):new Date(f.getFullYear(),f.getMonth(),CORTE);
   const q=(aDev||aInt)?1:+elCuo.value;
   /* en cuotas, la primera cae en el ciclo siguiente */
-  const v=new Date(corte.getFullYear(),corte.getMonth()+(q>1?2:1),1);
+  const mismo=q>1 && cuotaMismoMes({w:elDonde.value,t:elDet.value,c1:aEdit!==null?MOVS[aEdit].c1:undefined});
+  const v=new Date(corte.getFullYear(),corte.getMonth()+(q>1&&!mismo?2:1),1);
   const cuando=`${v.getDate()} de ${MES[v.getMonth()]}`;
   el.innerHTML = aDev ? `Se descuenta en el pago del <b>${cuando}</b>`
     : q>1 ? `Primera cuota se paga el <b>${cuando}</b>`
@@ -2109,7 +2131,9 @@ elGua.onclick=()=>{
   if(neatVisible() && aNeat) reg.n=baseNeat(valor);
   if(aInt) reg.i=1;
   if(elHor.value) reg.h=elHor.value;
-  if(!esFijoAlta() && elDonde.value.trim()) reg.w=elDonde.value.trim();
+  const ta=tiendaAuto(reg);
+  if(ta) reg.w=ta;
+  else if(elDonde.value.trim()) reg.w=elDonde.value.trim();
   if(aDev && elRef.value) reg.r=elRef.value;
   const nom=aDev?'Devolución':'Compra';
   const nuevo=aEdit===null, E0=estado(), antes={act:E0.totalAct, ant:E0.totalAnt};
@@ -2118,6 +2142,7 @@ elGua.onclick=()=>{
     if(!aDev && !aInt){ if(!FIJOS[reg.c]) reg.n=ant.n; if(ant.cu) reg.cu=ant.cu; }
     if(ant.auto) reg.auto=1;
     if(ant.x) reg.x=1;
+    if(ant.c1!==undefined && reg.q>1) reg.c1=ant.c1;
     /* si cambió la compra, sus devoluciones siguen apuntando a ella */
     if(ant.a>0){ const k0=claveMov(ant), k1=claveMov(reg);
       if(k0!==k1) MOVS.forEach(x=>{ if(x.a<0&&x.r===k0){ if(reg.a>0) x.r=k1; else delete x.r; } }); }
@@ -2302,7 +2327,7 @@ function textoMovimientos(){
       const dev=nac.filter(m=>m.a<0);
       if(dev.length) out.push(`  Devoluciones del ciclo: ${CLP(dev.reduce((s,m)=>s+m.a,0))}`);
       const enCuotas=nac.filter(m=>m.q>1);
-      if(enCuotas.length) out.push('  (las compras en cuotas no suman aquí: se cobran desde el ciclo siguiente)');
+      if(enCuotas.length) out.push('  (las compras en cuotas no suman aquí: se cobran de a una cuota, ver abajo)');
     }
     if(cuo.length){
       out.push('Cuotas que se cobran en este ciclo');
