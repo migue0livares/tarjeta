@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 38</title>
+<title>Control tarjeta Lider Bci · Versión 40</title>
 <!-- ícono: el iPhone usa icono-180.png al agregar la app a la pantalla de inicio -->
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -236,12 +236,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tl .dia .fe .w{font-size:9px;color:var(--fnt);font-weight:700;margin-top:1px}
 .tl .dia.hoy .fe .n{color:var(--grn)}
 .tl .dia.gris .fe .n{color:var(--gris)}
-.tl .dia .co{flex:1;min-width:0;display:grid;gap:7px}
+.tl .dia .co{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .tl .it{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
 .tl .it .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:14px;flex:none}
 .tl .it .k{flex:1;min-width:0}
 .tl .it .k b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tl .it .k span{display:block;font-size:10.5px;color:var(--fnt);font-weight:600;margin-top:1px}
+.tl .it .k span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;color:var(--fnt);font-weight:600;margin-top:1px}
 .tl .it .v{text-align:right;flex:none}
 .tl .it .v b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em}
 .tl .it .v span{display:block;font-size:10px;color:var(--mut);font-weight:600;margin-top:1px}
@@ -542,7 +542,7 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
 </head>
 <body>
 <div class="app">
-  <div class="hd"><div><h1 id="hola">Hola</h1><p id="fechaHoy"></p><p id="tarjHoy" class="hidden" style="margin-top:0"></p></div>
+  <div class="hd"><div><h1 id="hola">Hola</h1><p id="fechaHoy"></p></div>
     <div style="display:flex;align-items:center;gap:10px">
       <button class="cog hidden" id="bNube" aria-label="Estado de sincronización">⚠️</button>
       <button class="avbtn" id="bCfg" aria-label="Ajustes"><img id="av" alt=""></button></div></div>
@@ -870,10 +870,7 @@ let semillaMOVS=JSON.parse(JSON.stringify(MOVS));
 let semillaSUSCR=JSON.parse(JSON.stringify(SUSCR));
 let semillaPAG=JSON.parse(JSON.stringify(PAGADOS));
 
-/* tarjeta: SOLO los últimos 4 dígitos y el vencimiento (nunca el número completo ni el código) */
-let TARJ=null;   // {u4:'1234', v:'08/29'}
-function paquete(){ const p={v:2, movs:MOVS, suscr:SUSCR, pagados:PAGADOS}; if(TARJ) p.tarj=TARJ; return p; }
-const tarjOk=t=>t&&/^\d{4}$/.test(t.u4||'')&&/^(0[1-9]|1[0-2])\/\d{2}$/.test(t.v||'');
+function paquete(){ const p={v:2, movs:MOVS, suscr:SUSCR, pagados:PAGADOS}; return p; }
 
 function guardar(){
   try{
@@ -914,7 +911,6 @@ async function bajarNube(){
     const d=await r.json();
     if(!d||!Array.isArray(d.movs)) throw new Error('formato');
     MOVS=d.movs; SUSCR=Array.isArray(d.suscr)?d.suscr:[]; PAGADOS=Array.isArray(d.pagados)?d.pagados:[];
-    if(tarjOk(d.tarj)) TARJ={u4:d.tarj.u4,v:d.tarj.v};
     try{ localStorage.setItem(LLAVE, JSON.stringify({...paquete(), fecha:new Date().toISOString()})); }catch(e){}
     nubeEstado='ok'; return true;
   }catch(e){ nubeEstado='error'; return false; }
@@ -962,7 +958,6 @@ function cargar(){
     if(!d||!Array.isArray(d.movs)) return false;
     MOVS=d.movs; SUSCR=Array.isArray(d.suscr)?d.suscr:[];
     PAGADOS=Array.isArray(d.pagados)?d.pagados:[];
-    if(tarjOk(d.tarj)) TARJ={u4:d.tarj.u4,v:d.tarj.v};
     return true;
   }catch(e){ return false; }
 }
@@ -1360,9 +1355,6 @@ function paint(){
   document.getElementById('hola').textContent =
     (h.getHours()<6?'Buenas noches':h.getHours()<12?'Buenos días':h.getHours()<20?'Buenas tardes':'Buenas noches')+', Migue';
   document.getElementById('fechaHoy').textContent=`${cap(DOW[h.getDay()])} ${h.getDate()} de ${MES[h.getMonth()]}`;
-  const tj=document.getElementById('tarjHoy');
-  tj.textContent=tarjOk(TARJ)?`Lider Bci •••• ${TARJ.u4} · vence ${TARJ.v}`:'';
-  tj.classList.toggle('hidden',!tarjOk(TARJ));
   const vm=document.getElementById('vermas');
   if(vm) vm.onclick=function(){
     const r=document.getElementById('resto'), ab=r.classList.contains('hidden');
@@ -2384,21 +2376,13 @@ function verAjustes(){
     <div class="det" style="padding-bottom:2px">
       <div class="ic" style="background:#E7EAF2">⚙️</div>
       <h2>Ajustes y respaldo</h2>
-      <div class="f">Los datos se guardan solo en este teléfono</div></div>
+      <div class="f">${urlNube()?'Tus datos están en este aparato y en tu hoja de Google':'Tus datos están solo en este aparato'}</div></div>
     <p class="paso">Apariencia</p>
     <div class="temas" id="cfgTema">
       <button data-t="claro"  ${tema==='claro' ?'aria-pressed="true"':''}>☀️ Claro</button>
       <button data-t="oscuro" ${tema==='oscuro'?'aria-pressed="true"':''}>🌙 Oscuro</button>
       <button data-t="auto"   ${tema==='auto'  ?'aria-pressed="true"':''}>⚙️ Automático</button>
     </div>
-
-    <p class="paso">Tarjeta</p>
-    <div class="fila2">
-      <input type="text" class="inp" id="cfgU4" inputmode="numeric" maxlength="4" autocomplete="off"
-        placeholder="Últimos 4 dígitos" value="${TARJ?TARJ.u4:''}">
-      <input type="text" class="inp" id="cfgVen" inputmode="numeric" maxlength="5" autocomplete="off"
-        placeholder="Vence MM/AA" value="${TARJ?TARJ.v:''}"></div>
-    <p class="nota" style="margin-top:8px">Solo los últimos 4 dígitos y el vencimiento. Nunca anotes el número completo ni el código de seguridad.</p>
 
     <p class="paso">Sincronización</p>
     <input type="text" class="inp" id="cfgUrl" placeholder="Pega aquí la URL de tu hoja"
@@ -2428,18 +2412,6 @@ function verAjustes(){
     </div>
 `;
   abrir('shDet');
-
-  const u4=document.getElementById('cfgU4'), ven=document.getElementById('cfgVen');
-  const guardaTarj=()=>{
-    u4.value=u4.value.replace(/\D/g,'').slice(0,4);
-    let v=ven.value.replace(/\D/g,'').slice(0,4);
-    if(v.length>2) v=v.slice(0,2)+'/'+v.slice(2);
-    ven.value=v;
-    const t={u4:u4.value,v:ven.value};
-    if(!t.u4 && !t.v){ if(TARJ){ TARJ=null; guardar(); paint(); } return; }
-    if(tarjOk(t) && (!TARJ||TARJ.u4!==t.u4||TARJ.v!==t.v)){ TARJ=t; guardar(); paint(); aviso('Tarjeta guardada.'); }
-  };
-  u4.addEventListener('input',guardaTarj); ven.addEventListener('input',guardaTarj);
 
   document.getElementById('cfgTema').onclick=e=>{
     const b=e.target.closest('button'); if(!b) return;
