@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 40</title>
+<title>Control tarjeta Lider Bci · Versión 41</title>
 <!-- ícono: el iPhone usa icono-180.png al agregar la app a la pantalla de inicio -->
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -307,10 +307,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .monto .cu{font-size:21px;font-weight:700;color:var(--fnt);vertical-align:13px;margin-right:3px}
 .monto .vl{font-size:clamp(40px,12vw,50px);font-weight:800;letter-spacing:-.045em}
 .monto .vl.cero{color:var(--placeholder)}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.keys button{background:var(--card);border-radius:18px;padding:16px 0;font-size:22px;font-weight:700;
- font-variant-numeric:tabular-nums;user-select:none}
-.keys button:active,.keys button.on{background:var(--press2)}
 /* devoluciones: monto negativo en verde, porque te devuelven plata */
 .neg{color:var(--grn)!important}
 .justo{display:inline-block;margin-top:6px;color:var(--aviso-ink)}
@@ -421,9 +417,6 @@ select.inp{appearance:none;-webkit-appearance:none;
 .tipo button{padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;color:var(--mut)}
 .tipo button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px var(--sombra)}
 .monto{padding:0 0 8px} .monto .vl{font-size:clamp(44px,13vw,54px)}
-.keys{gap:6px} .keys button{padding:10px 0;font-size:20px;border-radius:14px}
-/* en el PC escribes el monto con tu teclado: el teclado en pantalla sobra */
-@media (hover:hover) and (pointer:fine){#aKeys{display:none}}
 .inp{padding:13px 14px;border-radius:15px}
 select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%}
 .ghw{border-radius:15px}
@@ -472,26 +465,21 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
 @media (prefers-reduced-motion:reduce){.monto .vl::after{animation:none}}
 .mpago{text-align:center;margin:-4px 0 10px;font-size:12px;font-weight:700;color:var(--mut)}
 .mpago b{color:var(--gdk)}
-/* formulario en dos pasos que se deslizan */
-.pasos{overflow:hidden;margin:0 -6px}
-.pista{display:flex;align-items:flex-start;transition:transform .3s cubic-bezier(.32,.72,0,1)}
-.pista.p2{transform:translateX(-100%)}
-.pp{flex:0 0 100%;min-width:0;padding:2px 6px 4px}
-.pp.off{height:0;overflow:hidden}
-@media (prefers-reduced-motion:reduce){.pista{transition:none}}
-.pdots{display:flex;justify-content:center;gap:6px;margin:0 0 6px}
-.pdots button{width:7px;height:7px;padding:0;border-radius:99px;background:var(--line);transition:width .2s}
-.pdots button[aria-current="true"]{width:20px;background:var(--grn)}
-.mmini{display:flex;align-items:baseline;gap:9px;width:100%;margin:0 0 8px;padding:2px 2px;text-align:left}
-.mmini b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--grn)}
-.mmini span{flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--mut)}
-.mmini span b{font-size:12px;color:var(--gdk);letter-spacing:0}
-.mmini i{font-style:normal;font-size:12px;font-weight:800;color:var(--mut);text-decoration:underline}
-.tiendas{display:flex;gap:6px;overflow-x:auto;margin:7px -2px 0;padding:0 2px 2px;scrollbar-width:none}
-.tiendas::-webkit-scrollbar{display:none}
-.tiendas button{flex:none;padding:7px 12px;border-radius:99px;background:var(--card);
- font-size:12.5px;font-weight:700;white-space:nowrap}
-.tiendas button.sug{background:var(--gbg);color:var(--gdk);font-weight:800}
+/* formulario en una sola pantalla */
+.mnum{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;text-align:center;cursor:text}
+.monto:not(:focus-within) .vl::after{display:none}
+.uno{background:var(--card);border-radius:18px;overflow:hidden}
+.uno .inp{background-color:transparent;border-radius:0;padding-top:15px;padding-bottom:15px}
+.uno .ghw{background:transparent;border-radius:0}
+.uno .ghost{padding-top:15px;padding-bottom:15px}
+.uno .inp:focus-visible{outline-offset:-2px;border-radius:17px}
+.uno .inp::placeholder,.uno select.vac{color:var(--mut);font-weight:500}
+.uno>*:not(.hidden)~*:not(.hidden){border-top:1px solid var(--line)}
+.uno .seg{margin:0;border-radius:0;background:transparent;padding:8px;gap:8px}
+.uno .seg button{background:var(--seg)}
+.uno .seg button[aria-pressed="true"]{background:var(--gbg);color:var(--gdk);box-shadow:none}
+#aMasBody .tipo{margin-top:8px;border-radius:15px}
+#aMasBody .tipo button{flex:1;padding:10px;border-radius:12px;font-size:13.5px}
 /* resumen por categoría */
 .rs-segs{display:flex;gap:6px;margin-top:12px}
 .rs-segs .seg{margin:0;flex:1}
@@ -561,44 +549,31 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
 
 <div class="sh" id="shAdd"><div class="bk"></div><div class="pn">
   <div class="grab"></div>
-  <div class="ph"><h3 id="addTit">Nueva</h3>
-    <div class="tipo" id="aTipo">
-      <button type="button" data-tipo="compra" aria-pressed="true">Compra</button>
-      <button type="button" data-tipo="dev" aria-pressed="false">Devolución</button></div>
+  <div class="ph"><h3 id="addTit">Nueva compra</h3>
     <button data-cerrar class="x" aria-label="Cancelar">✕</button></div>
   <div class="bd">
     <p class="borr hidden" id="aBorr"><span>↺ Borrador recuperado: sigue donde quedaste</span>
       <button type="button" id="aBorrX">Descartar</button></p>
-    <div class="pdots" id="aDots"><button type="button" data-paso="1" aria-label="Paso 1: monto"></button><button type="button" data-paso="2" aria-label="Paso 2: detalle"></button></div>
-    <div class="pasos" id="aPasos"><div class="pista" id="aPista">
-    <!-- paso 1: el monto -->
-    <div class="pp" id="aP1">
-    <div class="monto"><span class="cu" id="aCu">$</span><span class="vl cero" id="aVal">0</span></div>
+    <!-- el monto: al tocarlo se abre el teclado numérico (campo invisible encima del número) -->
+    <div class="monto"><span class="cu" id="aCu">$</span><span class="vl cero" id="aVal">0</span>
+      <input type="text" class="mnum" id="aNum" inputmode="numeric" autocomplete="off" enterkeyhint="next" aria-label="Monto"></div>
     <p class="mpago" id="aPago"></p>
-    <div class="keys" id="aKeys"></div>
-    <button class="btn go" id="aSig" disabled>Siguiente →</button>
-    </div>
-    <!-- paso 2: qué, dónde, cuándo -->
-    <div class="pp off" id="aP2">
-    <button type="button" class="mmini" id="aMini"><b id="aMiniV">$0</b><span id="aPago2"></span><i>Cambiar</i></button>
-    <select class="inp hidden" id="aRef" style="margin-bottom:8px" aria-label="Compra a la que corresponde"></select>
-    <select class="inp" id="aCat" aria-label="Categoría"></select>
-    <!-- Supermercado (Lider): pedido del depa, de Hualqui u otra compra -->
-    <div class="seg hidden" id="aPed" style="margin:8px 0 0">
-      <button type="button" data-ped="Depa" aria-pressed="false">🏠 Depa</button>
-      <button type="button" data-ped="Hualqui" aria-pressed="false">👵 Hualqui</button>
-      <button type="button" data-ped="Otro" aria-pressed="false">✏️ Otro</button></div>
-    <div id="aDetZona" style="margin-top:8px">
-      <div class="ghw"><span class="ghost" id="aGhost" aria-hidden="true"></span>
-        <input type="text" class="inp" id="aDet" placeholder="Qué compraste"
+    <!-- qué, categoría y dónde: un solo bloque -->
+    <div class="uno">
+      <select class="inp hidden" id="aRef" aria-label="Compra a la que corresponde"></select>
+      <div id="aDetZona"><div class="ghw"><span class="ghost" id="aGhost" aria-hidden="true"></span>
+        <input type="text" class="inp" id="aDet" placeholder="¿Qué pagaste?" aria-label="¿Qué pagaste?"
           autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-        <button type="button" class="ghok hidden" id="aGhostOk" aria-label="Completar">→</button></div>
-    </div>
-    <!-- dónde compraste: opcional, con tus tiendas frecuentes como botones -->
-    <div id="aDondeZona" style="margin-top:8px">
-      <input type="text" class="inp" id="aDonde" placeholder="Dónde compraste (opcional)"
-        autocomplete="off" autocapitalize="words" enterkeyhint="done">
-      <div class="tiendas hidden" id="aTiendas"></div>
+        <button type="button" class="ghok hidden" id="aGhostOk" aria-label="Completar">→</button></div></div>
+      <select class="inp" id="aCat" aria-label="Categoría"></select>
+      <!-- Supermercado (Lider): atajos para los dos pedidos de siempre -->
+      <div class="seg hidden" id="aPed">
+        <button type="button" data-ped="Depa" aria-pressed="false">🏠 Pedido Depa</button>
+        <button type="button" data-ped="Hualqui" aria-pressed="false">👵 Pedido Hualqui</button></div>
+      <div id="aDondeZona"><div class="ghw"><span class="ghost" id="aGhostW" aria-hidden="true"></span>
+        <input type="text" class="inp" id="aDonde" placeholder="¿Dónde compraste? (opcional)" aria-label="¿Dónde compraste? (opcional)"
+          autocomplete="off" autocapitalize="words" enterkeyhint="done">
+        <button type="button" class="ghok hidden" id="aGhostWOk" aria-label="Completar">→</button></div></div>
     </div>
     <!-- gastos fijos: sin detalle, el nombre se pone solo -->
     <div class="hidden" id="aFijo">
@@ -611,7 +586,7 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
     </div>
     <!-- fecha, hora, cuotas, automático y moneda: plegado, con un resumen de lo elegido -->
     <button type="button" class="masbtn" id="aMasBtn" aria-expanded="false">
-      <span class="t">Fecha y pago</span><span class="r" id="aMasRes"></span><i>▾</i></button>
+      <span class="t">Más opciones</span><span class="r" id="aMasRes"></span><i>▾</i></button>
     <div class="hidden" id="aMasBody">
     <div id="aFila" class="fila3">
       <input type="date" class="inp" id="aFec" aria-label="Fecha">
@@ -635,14 +610,15 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
         <button type="button" data-mon="nac" aria-pressed="true">$</button>
         <button type="button" data-mon="int" aria-pressed="false">US$</button></div>
     </div>
+    <div class="tipo" id="aTipo">
+      <button type="button" data-tipo="compra" aria-pressed="true">Compra</button>
+      <button type="button" data-tipo="dev" aria-pressed="false">Devolución</button></div>
     </div>
     <p class="nota hidden" id="aNota"></p>
     <div class="btns">
       <button class="btn danger hidden" id="aBorrar">Eliminar</button>
       <button class="btn go" id="aGuardar" disabled>Falta el monto</button>
     </div>
-    </div>
-    </div></div>
   </div></div></div>
 
 <div class="toast" id="toast"></div>
@@ -1528,6 +1504,7 @@ function verDetalle(i){
 /* ─────────── alta y edición ─────────── */
 let aMonto=0, aEdit=null, aAuto=false, aSus=null;
 const elVal=document.getElementById('aVal');
+const elNum=document.getElementById('aNum');
 const elDet=document.getElementById('aDet');
 const elCat=document.getElementById('aCat');
 const elFec=document.getElementById('aFec');
@@ -1568,7 +1545,7 @@ function tipoDev(on){
   pasoF();
   if(typeof pintarSug==='function') pintarSug();
   const t=document.getElementById('addTit');
-  if(!aAuto) t.textContent = aEdit!==null ? 'Editar' : 'Nueva';
+  if(!aAuto) t.textContent = (aEdit!==null?'Editar ':'Nueva ')+(on?'devolución':'compra');
 }
 /* menú de compras para asociar la devolución: las de los últimos 3 ciclos, más nueva primero */
 const elRef=document.getElementById('aRef');
@@ -1594,7 +1571,7 @@ document.getElementById('aTipo').onclick=e=>{
 
 /* categorías normales arriba; los gastos fijos abajo, separados por una línea */
 const opCat=c=>`<option value="${c.id}">${c.em}  ${c.nm}</option>`;
-elCat.innerHTML='<option value="">Elegir categoría</option>'+
+elCat.innerHTML='<option value="">Categoría</option>'+
   CATS.filter(c=>!FIJOS[c.id]).map(opCat).join('')+
   '<optgroup label="Gastos fijos ────────────────">'+
   CATS.filter(c=>FIJOS[c.id]).map(opCat).join('')+'</optgroup>';
@@ -1605,20 +1582,19 @@ const elCelu=document.getElementById('aCelu');
 const elNeat=document.getElementById('aNeat');
 const esFijoAlta=()=>!!FIJOS[elCat.value] && !aDev;
 /* el nombre que se va a guardar: el detalle escrito, o el estándar si es gasto fijo */
-/* pedidos de Lider: Depa y Hualqui se guardan con nombre fijo; «Otro» usa el detalle */
-let aPed='';
+/* pedidos de Lider: los botones Depa y Hualqui solo escriben el nombre por ti */
 const elPed=document.getElementById('aPed');
-const pedVisible=()=>elCat.value==='lider' && !aDev;
-const pedFijo=()=>pedVisible() && (aPed==='Depa'||aPed==='Hualqui');
 const pedDe=t=>/^pedido depa$/i.test((t||'').trim())?'Depa':/^pedido hualqui$/i.test((t||'').trim())?'Hualqui':'';
+const pedVisible=()=>elCat.value==='lider' && !aDev && (!elDet.value.trim()||!!pedDe(elDet.value));
 elPed.onclick=e=>{
   const b=e.target.closest('[data-ped]'); if(!b) return;
-  aPed=b.dataset.ped; revisarAlta();
-  if(aPed==='Otro') elDet.focus();
+  elDet.value='Pedido '+b.dataset.ped; pintarSug(); revisarAlta();
 };
 function tituloAlta(){
-  if(pedFijo()) return 'Pedido '+aPed;
-  if(!esFijoAlta()) return elDet.value.trim();
+  if(!esFijoAlta()){
+    const pd=!aDev&&elCat.value==='lider'?pedDe(elDet.value):'';
+    return pd?'Pedido '+pd:elDet.value.trim();
+  }
   const f=FIJOS[elCat.value];
   if(f.celus) return aCelu ? aCelu+' (Entel)' : '';
   return f.t;
@@ -1627,8 +1603,8 @@ const neatVisible=()=>esFijoAlta() && !aAuto && !aInt;
 function pintarFijo(){
   const fijo=esFijoAlta(), f=FIJOS[elCat.value];
   elPed.classList.toggle('hidden',!pedVisible());
-  elPed.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ped===aPed));
-  document.getElementById('aDetZona').classList.toggle('hidden',fijo||pedFijo());
+  elPed.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ped===pedDe(elDet.value)));
+  document.getElementById('aDetZona').classList.toggle('hidden',fijo);
   document.getElementById('aDondeZona').classList.toggle('hidden',fijo||aAuto||elCat.value==='lider');
   document.getElementById('aFijo').classList.toggle('hidden',!fijo);
   if(!fijo) return;
@@ -1669,6 +1645,11 @@ function sugerencias(){
     e.n++; e.cats[m.c]=(e.cats[m.c]||0)+1;
     if(m.d>=e.ult){ e.ult=m.d; e.t=m.t; }
   });
+  /* los gastos fijos también se sugieren: al aceptarlos se elige su categoría */
+  Object.keys(FIJOS).forEach(id=>(FIJOS[id].celus||[FIJOS[id].t]).forEach(n=>{
+    const t=FIJOS[id].celus?n+' (Entel)':n;
+    mapa.set(sinTilde(t),{t,n:1,ult:iso(hoy()),cats:{[id]:1},fijo:id,celu:FIJOS[id].celus?n:''});
+  }));
   const lista=[];
   mapa.forEach((e,k)=>{
     if(k===q) return;
@@ -1689,20 +1670,34 @@ function pintarSug(){
   const g=document.getElementById('aGhost'), ok=document.getElementById('aGhostOk');
   const v=elDet.value, q=sinTilde(v);
   aGhost=null;
-  if(q && !aDev && !esFijoAlta() && !pedFijo()) aGhost=sugerencias().find(e=>sinTilde(e.t).startsWith(q))||null;
+  if(q && !aDev && !esFijoAlta()) aGhost=sugerencias().find(e=>sinTilde(e.t).startsWith(q))||null;
   /* solo si el cursor está al final, para no tapar lo que escribes */
   if(aGhost && elDet.selectionEnd!==null && elDet.selectionEnd<v.length) aGhost=null;
   g.innerHTML = aGhost ? `<i>${escH(v)}</i>${escH(aGhost.t.slice(v.length))}` : '';
   ok.classList.toggle('hidden',!aGhost);
 }
+/* si ya compraste eso antes, pone sola la categoría y la tienda de esa vez.
+   Nunca pisa lo que elegiste tú, y si cambias el texto se vuelve a vaciar. */
+let aCatAuto=false, aDonAuto=false;
+function completarConocido(){
+  if(aEdit!==null||aSus!==null||aDev||esFijoAlta()) return;
+  const k=sinTilde(elDet.value);
+  const l=k?MOVS.filter(m=>m.a>0&&!FIJOS[m.c]&&sinTilde(m.t)===k).sort((a,b)=>b.d.localeCompare(a.d)):[];
+  if(aCatAuto||!elCat.value){
+    const n={}; l.forEach(m=>n[m.c]=(n[m.c]||0)+1);
+    const c=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'';
+    if(c||aCatAuto){ elCat.value=c; aCatAuto=!!c; }
+  }
+  if(aDonAuto||!elDonde.value.trim()){
+    const m=l.find(x=>x.w), w=m?m.w:'';
+    if(w||aDonAuto){ elDonde.value=w; aDonAuto=!!w; }
+  }
+}
 function aceptarSug(){
   if(!aGhost) return false;
-  const e=aGhost; elDet.value=e.t;
-  /* si aún no elegiste categoría, usa la que más usaste con ese detalle */
-  if(!elCat.value){
-    const c=Object.entries(e.cats).sort((a,b)=>b[1]-a[1])[0];
-    if(c) elCat.value=c[0];
-  }
+  const e=aGhost;
+  if(e.fijo){ elDet.value=''; elCat.value=e.fijo; aCatAuto=false; if(e.celu) aCelu=e.celu; }
+  else { elDet.value=e.t; completarConocido(); }
   pintarSug(); revisarAlta(); return true;
 }
 document.getElementById('aGhostOk').addEventListener('pointerdown',e=>e.preventDefault());
@@ -1720,11 +1715,9 @@ elDet.addEventListener('keydown',e=>{
 elDet.addEventListener('blur',()=>{ document.getElementById('aGhost').innerHTML='';
   document.getElementById('aGhostOk').classList.add('hidden'); });
 elDet.addEventListener('focus',pintarSug);
-elDet.addEventListener('input',pintarSug);
-elCat.addEventListener('input',()=>{ pintarSug(); revisarAlta(); });
+elDet.addEventListener('input',()=>{ completarConocido(); pintarSug(); });
+elCat.addEventListener('input',()=>{ aCatAuto=false; pintarSug(); revisarAlta(); });
 
-document.getElementById('aKeys').innerHTML=
-  [1,2,3,4,5,6,7,8,9,'000',0,'⌫'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
 /* ─── origen: nacional (pesos) o internacional (dólares) ───
    En dólares, aMonto guarda CENTAVOS mientras escribes: 1299 se ve como 12,99 */
 let aInt=false;
@@ -1733,6 +1726,7 @@ function pintarMonto(){
     ? (aMonto/100).toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2})
     : aMonto.toLocaleString('es-CL');
   elVal.classList.toggle('cero',aMonto===0);
+  const n=aMonto?String(aMonto):''; if(elNum.value!==n) elNum.value=n;
   document.getElementById('aCu').textContent = (aDev?'−':'')+(aInt?'US$':'$');
 }
 /* título del paso de fecha: dice "cuotas" solo cuando el selector de cuotas se ve */
@@ -1746,9 +1740,6 @@ function origenInt(on){
   else if(!on&&aInt) aMonto=Math.round(aMonto/100);
   aInt=on;
   document.querySelectorAll('#aMon button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mon==='int')===on));
-  /* en dólares la tecla "000" pasa a ser "00" (centavos) */
-  const k3=document.querySelector('#aKeys button[data-k="000"],#aKeys button[data-k="00"]');
-  if(k3){ k3.dataset.k=on?'00':'000'; k3.textContent=k3.dataset.k; }
   /* las compras internacionales van en 1 cuota */
   if(on) elCuo.value='1';
   elCuo.classList.toggle('hidden',on||aDev);
@@ -1768,11 +1759,19 @@ function teclaMonto(k){
   pintarMonto();
   revisarAlta();
 }
-document.getElementById('aKeys').addEventListener('pointerdown',e=>{
-  const b=e.target.closest('button'); if(!b) return;
+/* el campo invisible del monto: abre el teclado numérico del teléfono.
+   En dólares se escriben los centavos: 1299 es US$ 12,99 */
+elNum.addEventListener('input',()=>{
+  aMonto=parseInt(elNum.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,8)||'0',10);
+  pintarMonto(); revisarAlta();
+});
+/* el cursor siempre al final, porque el número que ves no es el del campo */
+elNum.addEventListener('click',()=>{ const n=elNum.value.length; elNum.setSelectionRange(n,n); });
+elNum.addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
   e.preventDefault();
-  teclaMonto(b.dataset.k);
-},{passive:false});
+  if(!elGua.disabled) elGua.click(); else if(aMonto && !esFijoAlta()) elDet.focus(); else aviso(elGua.textContent+'.');
+});
 
 /* teclado físico en PC: dígitos, Backspace y Enter mientras la hoja está abierta.
    Si estás escribiendo en el detalle, la fecha u otro campo, el teclado es de ese campo */
@@ -1786,15 +1785,11 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Backspace') k='⌫';
   if(k){
     e.preventDefault(); teclaMonto(k);
-    /* el botón en pantalla se ilumina, como si lo hubieras tocado */
-    const b=document.querySelector(`#aKeys button[data-k="${k}"]`);
-    if(b){ b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),120); }
     return;
   }
   if(e.key==='Enter'){
     if(t.closest('#shAdd button')) return;   // un botón de la hoja con foco: se activa ese
     e.preventDefault();
-    if(aPaso===1){ siguiente(); return; }
     if(!elGua.disabled) elGua.click(); else aviso(elGua.textContent+'.');
   }
 });
@@ -1803,7 +1798,7 @@ document.addEventListener('keydown',e=>{
 /* ─── copiar y pegar el monto ───
    En PC: Ctrl+V pega un monto copiado de cualquier parte ("$14.580", "14580", "2,75").
    Ctrl+C copia el monto escrito. En el detalle, fechas y demás campos funciona normal.
-   En el iPhone: toca el monto y aparece "Pegar". */
+   En el iPhone: mantén el dedo sobre el monto y elige "Pegar". */
 function leerMonto(txt){
   const t=String(txt||'').trim().replace(/[^\d.,]/g,'');
   if(!/\d/.test(t)) return null;
@@ -1822,7 +1817,7 @@ function pegarMonto(txt){
 const hojaMontoAbierta=e=>{
   if(!document.getElementById('shAdd').classList.contains('on')) return false;
   const t=e.target instanceof Element?e.target:document.body;
-  return !t.closest('input,textarea,select');
+  return t===elNum || !t.closest('input,textarea,select');
 };
 document.addEventListener('paste',e=>{
   if(!hojaMontoAbierta(e)) return;
@@ -1835,19 +1830,10 @@ document.addEventListener('copy',e=>{
   e.clipboardData.setData('text/plain', elVal.textContent.replace(/\./g,''));
   aviso('Monto copiado.');
 });
-/* en el teléfono no hay Ctrl: tocar el monto ofrece pegar */
-if(matchMedia('(pointer:coarse)').matches && navigator.clipboard && navigator.clipboard.readText){
-  document.querySelector('#shAdd .monto').addEventListener('click',()=>{
-    navigator.clipboard.readText().then(pegarMonto).catch(()=>{});
-  });
-}
-
 /* cuándo se paga lo que estás anotando: solo informa, usa el mismo corte del día 15 */
 function pintarPago(){
   const el=document.getElementById('aPago');
-  const el2=document.getElementById('aPago2');
-  document.getElementById('aMiniV').textContent=document.getElementById('aCu').textContent+elVal.textContent;
-  if(aAuto||!elFec.value){ el.textContent=''; el.classList.add('hidden'); el2.textContent=''; return; }
+  if(aAuto||!elFec.value){ el.textContent=''; el.classList.add('hidden'); return; }
   const f=aFecha(elFec.value);
   const corte=f.getDate()>CORTE?new Date(f.getFullYear(),f.getMonth()+1,CORTE):new Date(f.getFullYear(),f.getMonth(),CORTE);
   const q=(aDev||aInt)?1:+elCuo.value;
@@ -1859,11 +1845,9 @@ function pintarPago(){
     : q>1 ? `Primera cuota se paga el <b>${cuando}</b>`
     : `Se paga el <b>${cuando}</b>${aInt?' · en dólares':''}`;
   el.classList.remove('hidden');
-  el2.innerHTML=el.innerHTML;
 }
 /* ─── dónde compraste ───
-   Se arma solo con tus compras: las tiendas que más usas salen primero, y si
-   el detalle ya lo compraste antes, la tienda de esa vez sale primera con ★ */
+   Se arma solo con tus compras: al escribir, la tienda conocida se completa en gris */
 const elDonde=document.getElementById('aDonde');
 const escA=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function tiendas(){
@@ -1883,24 +1867,33 @@ function tiendas(){
   l.forEach(e=>e.p=e.det*10+e.cat*2+e.n);
   return l.sort((a,b)=>b.p-a.p).slice(0,8);
 }
+let aGhostW='';
 function pintarTiendas(){
-  const z=document.getElementById('aTiendas'), l=tiendas();
-  z.innerHTML=l.map((e,i)=>{const st=i===0&&e.det>0;
-    return `<button type="button"${st?' class="sug"':''} data-w="${escA(e.w)}">${st?'★ ':''}${escH(e.w)}</button>`}).join('');
-  z.classList.toggle('hidden',!l.length);
+  const v=elDonde.value, q=sinTilde(v), foco=document.activeElement===elDonde;
+  const e=q&&foco?tiendas().find(x=>sinTilde(x.w).startsWith(q)):null;
+  aGhostW=e?e.w:'';
+  document.getElementById('aGhostW').innerHTML=e?`<i>${escH(v)}</i>${escH(e.w.slice(v.length))}`:'';
+  document.getElementById('aGhostWOk').classList.toggle('hidden',!e);
 }
-document.getElementById('aTiendas').onclick=e=>{
-  const b=e.target.closest('[data-w]'); if(!b) return;
-  elDonde.value=b.dataset.w; pintarTiendas(); guardarBorr();
-};
-elDonde.addEventListener('input',()=>{ pintarTiendas(); guardarBorr(); });
+function aceptarTienda(){
+  if(!aGhostW) return false;
+  elDonde.value=aGhostW; aDonAuto=false; revisarAlta(); return true;
+}
+document.getElementById('aGhostWOk').addEventListener('pointerdown',e=>e.preventDefault());
+document.getElementById('aGhostWOk').onclick=()=>{ aceptarTienda(); elDonde.focus(); };
+elDonde.addEventListener('input',()=>{ aDonAuto=false; revisarAlta(); });
+elDonde.addEventListener('focus',pintarTiendas);
+elDonde.addEventListener('blur',pintarTiendas);
 elDonde.addEventListener('keydown',e=>{
+  const fin=elDonde.selectionStart===elDonde.value.length;
+  if((e.key==='Tab'&&!e.shiftKey)||(e.key==='ArrowRight'&&fin)){ if(aceptarTienda()) e.preventDefault(); return; }
   if(e.key!=='Enter') return;
   e.preventDefault();
+  if(aceptarTienda()) return;
   if(!elGua.disabled) elGua.click(); else aviso(elGua.textContent+'.');
 });
 
-/* ─── «Fecha y pago»: plegado; el resumen dice lo que está elegido ─── */
+/* ─── «Más opciones»: plegado; el resumen dice lo que está elegido ─── */
 let aMas=false;
 function abrirMas(on){
   aMas=on;
@@ -1917,21 +1910,21 @@ function pintarMas(){
     if(!aDev && !aInt) p.push(elCuo.value==='1'?'1 cuota':elCuo.value+' cuotas');
   }
   p.push(aInt?'Dólares':'Pesos');
+  if(aDev) p.unshift('Devolución');
   document.getElementById('aMasRes').textContent=p.join(' · ');
 }
 elHor.addEventListener('input',pintarMas);
 
 function revisarAlta(){
   pintarFijo(); pintarPago(); pintarTiendas(); pintarMas();
-  const elSig=document.getElementById('aSig');
-  elSig.disabled=!aMonto; elSig.textContent=aMonto?'Siguiente →':'Escribe el monto';
+  elCat.classList.toggle('vac',!elCat.value);
   const ok = aMonto>0 && elCat.value && tituloAlta();
   elGua.disabled=!ok;
   elGua.textContent = ok
     ? (aAuto ? (aSus===null?'Guardar pago automático':'Guardar cambios')
              : (aEdit===null?(aDev?'Guardar devolución':'Guardar compra'):'Guardar cambios'))
     : (!aMonto?'Falta el monto':(!elCat.value?'Falta la categoría':
-        (esFijoAlta()?'Elige cuál celular es':'Falta el detalle')));
+        (esFijoAlta()?'Elige cuál celular es':'Falta qué pagaste')));
   if(aMonto>0){
     const E=estado();
     const cuenta = aInt ? aMonto/100*DOLAR_REF>=MIN_TX : aMonto>=MIN_TX;
@@ -1948,10 +1941,9 @@ function revisarAlta(){
       elNota.innerHTML = `En dólares, se paga aparte · `+
         (cuenta?`suma al contador: <b>${quedaria}</b>`:`no suma al contador`)+justo;
     } else {
-      const q=+elCuo.value;
-      elNota.innerHTML = cuenta
-        ? `✓ Suma al contador: <b>${quedaria}</b>`+(q>1?` · cuenta una vez`:'')
-        : `No suma al contador (menos de ${CLP(MIN_TX)})`;
+      /* lo normal no se avisa: solo cuando la compra NO suma */
+      elNota.classList.toggle('hidden',cuenta);
+      elNota.innerHTML = `No suma al contador (menos de ${CLP(MIN_TX)})`;
     }
   } else elNota.classList.add('hidden');
   guardarBorr();
@@ -1967,7 +1959,7 @@ function guardarBorr(){
   if(!document.getElementById('shAdd').classList.contains('on')) return;
   const elW=document.getElementById('aDonde');
   const b={m:aMonto,i:aInt?1:0,dv:aDev?1:0,c:elCat.value,t:elDet.value,f:elFec.value,
-    h:aHorTocada?elHor.value:'',q:elCuo.value,p:aPed,ce:aCelu,ne:aNeat?1:0,r:elRef.value,
+    h:aHorTocada?elHor.value:'',q:elCuo.value,ce:aCelu,ne:aNeat?1:0,r:elRef.value,
     w:elW?elW.value:''};
   const vacio=!b.m && !b.c && !b.t.trim() && !String(b.w).trim();
   try{ vacio?localStorage.removeItem(LLAVE_BORR):localStorage.setItem(LLAVE_BORR,JSON.stringify(b)); }catch(e){}
@@ -1982,7 +1974,7 @@ function restaurarBorr(){
   origenInt(!!b.i); aMonto=+b.m||0; tipoDev(!!b.dv);
   elCat.value=b.c||''; elDet.value=b.t||''; elFec.value=b.f||iso(hoy());
   if(b.h){ elHor.value=b.h; aHorTocada=true; } else { aHorTocada=false; horaPorDefecto(); }
-  elCuo.value=b.q||'1'; aPed=b.p||''; aCelu=b.ce||''; aNeat=b.ne!==0;
+  elCuo.value=b.q||'1'; if(b.p==='Depa'||b.p==='Hualqui') elDet.value='Pedido '+b.p; aCatAuto=aDonAuto=false; aCelu=b.ce||''; aNeat=b.ne!==0;
   if(b.dv) llenarRef(b.r||'');
   const elW=document.getElementById('aDonde'); if(elW) elW.value=b.w||'';
   pintarMonto();
@@ -1995,62 +1987,21 @@ document.getElementById('aBorrX').onclick=()=>{
   pintarSug(); revisarAlta(); aviso('Borrador descartado.');
 };
 
-/* ─── pasos del formulario ─── */
-let aPaso=1;
-function irPaso(n,anim){
-  aPaso=n;
-  const pi=document.getElementById('aPista'), p1=document.getElementById('aP1'), p2=document.getElementById('aP2');
-  p1.classList.remove('off'); p2.classList.remove('off');
-  if(anim===false) pi.style.transition='none';
-  pi.classList.toggle('p2',n===2);
-  if(anim===false){ void pi.offsetWidth; pi.style.transition=''; }
-  document.querySelectorAll('#aDots button').forEach(b=>b.setAttribute('aria-current',+b.dataset.paso===n));
-  clearTimeout(irPaso.t);
-  /* el paso que no se ve se pliega, así la hoja mide lo que muestra */
-  irPaso.t=setTimeout(()=>{ (n===1?p2:p1).classList.add('off'); }, anim===false?0:320);
-  document.querySelector('#shAdd .bd').scrollTop=0;
-}
-function siguiente(){
-  if(!aMonto){ aviso('Escribe el monto.'); return; }
-  irPaso(2);
-}
-document.getElementById('aSig').onclick=siguiente;
-document.getElementById('aMini').onclick=()=>irPaso(1);
-document.getElementById('aDots').onclick=e=>{
-  const b=e.target.closest('[data-paso]'); if(!b) return;
-  if(+b.dataset.paso===2) siguiente(); else irPaso(1);
-};
-/* deslizar con el dedo: a la izquierda avanza, a la derecha vuelve */
-(()=>{
-  const z=document.getElementById('aPasos'); let x0=null,y0=0;
-  z.addEventListener('touchstart',e=>{
-    if(e.target.closest('#aKeys,input,select')){ x0=null; return; }
-    x0=e.touches[0].clientX; y0=e.touches[0].clientY;
-  },{passive:true});
-  z.addEventListener('touchend',e=>{
-    if(x0===null) return;
-    const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
-    if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*1.5) return;
-    if(dx<0 && aPaso===1) siguiente();
-    else if(dx>0 && aPaso===2) irPaso(1);
-  },{passive:true});
-})();
-
 function modoAuto(on){
   aAuto=on; elAuto.setAttribute('aria-pressed',on);
   document.getElementById('aFila').classList.toggle('hidden',on);
   document.getElementById('aFilaDia').classList.toggle('hidden',!on);
   pasoF();
-  if(aEdit===null && aSus===null) document.getElementById('addTit').textContent = on?'Nuevo pago automático':'Nueva';
+  if(aEdit===null && aSus===null) document.getElementById('addTit').textContent = on?'Nuevo pago automático':'Nueva compra';
   /* los pagos automáticos no tienen devolución: el selector se oculta */
   document.getElementById('aTipo').classList.toggle('hidden',on);
   if(on && aDev) tipoDev(false);
 }
 function limpiarAlta(auto){
   aEdit=null; aSus=null; origenInt(false); aMonto=0;
-  document.getElementById('addTit').textContent=auto?'Nuevo pago automático':'Nueva';
+  document.getElementById('addTit').textContent=auto?'Nuevo pago automático':'Nueva compra';
   elDet.value=''; elCat.value=''; elCuo.value='1'; elFec.value=iso(hoy());
-  aCelu=''; aNeat=true; aPed='';
+  aCelu=''; aNeat=true; aCatAuto=aDonAuto=false;
   aHorTocada=false; horaPorDefecto();
   elDia.value=String(hoy().getDate()); document.getElementById('aDesde').value=iso(hoy());
   modoAuto(!!auto); tipoDev(false);
@@ -2064,8 +2015,10 @@ function nuevaCompra(auto){
   if(!auto) restaurarBorr();
   abrirMas(!!auto);
   aCargando=false;
-  irPaso(aMonto>0?2:1,false);
   abrir('shAdd'); pintarSug(); revisarAlta();
+  document.querySelector('#shAdd .bd').scrollTop=0;
+  /* en el PC el cursor parte en el monto; en el teléfono se abre al tocarlo */
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches) elNum.focus();
 }
 function editarSuscr(i){
   const s=SUSCR[i];
@@ -2074,11 +2027,10 @@ function editarSuscr(i){
   document.getElementById('addTit').textContent='Editar pago automático';
   elDet.value=s.t; elCat.value=s.c; elDia.value=String(s.dia);
   aCelu=/coty/i.test(s.t)?'Celu Coty':(/migue/i.test(s.t)?'Celu Migue':''); aNeat=true;
-  aPed=s.c==='lider' ? (pedDe(s.t)||'Otro') : '';
   document.getElementById('aDesde').value=s.desde||iso(hoy());
   modoAuto(true); pintarMonto();
   document.getElementById('aBorrar').classList.remove('hidden');
-  irPaso(2,false); abrirMas(false);
+  abrirMas(false);
   pintarSug(); revisarAlta(); abrir('shAdd');
 }
 function editar(i){
@@ -2089,8 +2041,6 @@ function editar(i){
   elDet.value=m.t; elCat.value=m.c; elCuo.value=String(m.q); elFec.value=m.d;
   elDonde.value=m.w||'';
   aCelu=/coty/i.test(m.t)?'Celu Coty':(/migue/i.test(m.t)?'Celu Migue':'');
-  /* un pedido antiguo con otro nombre queda en «Otro»: no se renombra solo */
-  aPed=m.c==='lider' ? (pedDe(m.t)||'Otro') : '';
   aNeat=!!m.n;
   elHor.value=m.h||''; aHorTocada=true;
   modoAuto(false); origenInt(esInt(m));
@@ -2099,7 +2049,7 @@ function editar(i){
   tipoDev(m.a<0);
   if(m.a<0) llenarRef(m.r||'');
   document.getElementById('aBorrar').classList.remove('hidden');
-  irPaso(2,false); abrirMas(false);
+  abrirMas(false);
   pintarSug(); revisarAlta(); abrir('shAdd');
 }
 elGua.onclick=()=>{
