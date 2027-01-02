@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 41</title>
+<title>Control tarjeta Lider Bci · Versión 42</title>
 <!-- ícono: el iPhone usa icono-180.png al agregar la app a la pantalla de inicio -->
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -465,6 +465,18 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
 @media (prefers-reduced-motion:reduce){.monto .vl::after{animation:none}}
 .mpago{text-align:center;margin:-4px 0 10px;font-size:12px;font-weight:700;color:var(--mut)}
 .mpago b{color:var(--gdk)}
+/* viaje */
+.vbar{height:9px;border-radius:99px;background:var(--apagado);margin-top:10px;overflow:hidden}
+.vbar i{display:block;height:100%;border-radius:99px;background:var(--grn)}
+.vmonto{display:flex;align-items:center;gap:8px;padding:0 0 8px}
+.vmonto span{font-size:22px;font-weight:700;color:var(--grn);flex:none}
+.vmonto input{flex:1;min-width:0;width:100%;border:0;background:transparent;font-family:inherit;font-size:32px;
+ font-weight:800;letter-spacing:-.04em;color:var(--grn);padding:0;outline:none}
+.vmonto input::placeholder{color:var(--placeholder)}
+.vmonto .mon{height:42px}
+#vgPago{margin:10px 0 0} #vgPago button{padding:11px 4px;font-size:13px}
+#vgInfo{margin:0 0 10px;min-height:16px;text-align:left}
+#viaBody .mv{width:100%;text-align:left}
 /* formulario en una sola pantalla */
 .mnum{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;text-align:center;cursor:text}
 .monto:not(:focus-within) .vl::after{display:none}
@@ -619,6 +631,34 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
       <button class="btn danger hidden" id="aBorrar">Eliminar</button>
       <button class="btn go" id="aGuardar" disabled>Falta el monto</button>
     </div>
+  </div></div></div>
+
+<div class="sh" id="shVia"><div class="bk"></div><div class="pn">
+  <div class="grab"></div>
+  <div class="ph"><h3>✈️ Viaje Brasil</h3><button data-cerrar>Cerrar</button></div>
+  <div class="bd" id="viaBody"></div></div></div>
+
+<div class="sh" id="shVg"><div class="bk"></div><div class="pn">
+  <div class="grab"></div>
+  <div class="ph"><h3 id="vgTit">Nuevo gasto del viaje</h3>
+    <button data-cerrar class="x" aria-label="Cancelar">✕</button></div>
+  <div class="bd">
+    <p class="borr hidden" id="vgBorr"><span>↺ Borrador recuperado: sigue donde quedaste</span>
+      <button type="button" id="vgBorrX">Descartar</button></p>
+    <div class="vmonto"><span id="vgCu">R$</span>
+      <input type="text" id="vgNum" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto">
+      <div class="mon" id="vgMon"><button type="button" data-vm="brl">R$</button>
+        <button type="button" data-vm="clp">$</button><button type="button" data-vm="usd">US$</button></div></div>
+    <p class="mpago" id="vgInfo"></p>
+    <div class="uno">
+      <input type="text" class="inp" id="vgDet" placeholder="¿Qué pagaste?" aria-label="¿Qué pagaste?" autocomplete="off" autocapitalize="sentences">
+      <select class="inp" id="vgCat" aria-label="Categoría"></select>
+      <input type="date" class="inp" id="vgFec" aria-label="Fecha"></div>
+    <div class="seg" id="vgPago"><button type="button" data-vp="cmr">CMR</button><button type="button" data-vp="lider">Lider</button>
+      <button type="button" data-vp="pix">Pix</button><button type="button" data-vp="efec">Efectivo</button></div>
+    <p class="nota hidden" id="vgNota">También queda anotado en tus compras Lider.</p>
+    <div class="btns"><button class="btn danger hidden" id="vgDel">Eliminar</button>
+      <button class="btn go" id="vgOk" disabled>Falta el monto</button></div>
   </div></div></div>
 
 <div class="toast" id="toast"></div>
@@ -846,12 +886,21 @@ let semillaMOVS=JSON.parse(JSON.stringify(MOVS));
 let semillaSUSCR=JSON.parse(JSON.stringify(SUSCR));
 let semillaPAG=JSON.parse(JSON.stringify(PAGADOS));
 
-function paquete(){ const p={v:2, movs:MOVS, suscr:SUSCR, pagados:PAGADOS}; return p; }
+/* viaje: dato nuevo y opcional. Si un respaldo o la hoja no lo traen, se conserva el que hay */
+let VIAJE={nm:'Brasil',ini:'2027-02-16',fin:'2027-02-24',on:1,tc:170,us:950,ppto:1000000,g:[]};
+const tomarViaje=d=>{ if(d&&d.viaje&&Array.isArray(d.viaje.g)) VIAJE={...VIAJE,...d.viaje}; };
+function paquete(){ const p={v:2, movs:MOVS, suscr:SUSCR, pagados:PAGADOS, viaje:VIAJE}; return p; }
+/* marca de "hay cambios sin subir": sobrevive a cerrar la app, para no perder lo anotado sin señal */
+const LLAVE_PEND='liderbci_pend';
+let cambios=0;
+const hayPend=()=>{ try{ return localStorage.getItem(LLAVE_PEND)==='1'; }catch(e){ return false; } };
+const marcarPend=on=>{ try{ on?localStorage.setItem(LLAVE_PEND,'1'):localStorage.removeItem(LLAVE_PEND); }catch(e){} };
 
 function guardar(){
   try{
     localStorage.setItem(LLAVE, JSON.stringify({...paquete(), fecha:new Date().toISOString()}));
   }catch(e){}
+  cambios++; if(urlNube()) marcarPend(true);
   subirNube();            // se sube en segundo plano, sin bloquear
   return true;
 }
@@ -882,11 +931,16 @@ function setUrlNube(u){
 
 async function bajarNube(){
   const u=urlNube(); if(!u) return false;
+  /* lo anotado sin señal se sube antes de leer: si no, la hoja lo pisaría */
+  if(hayPend()){ await subirNube(); return nubeEstado==='ok'; }
+  const c0=cambios;
   try{
     const r=await fetch(u+'?t='+Date.now(), {method:'GET'});
     const d=await r.json();
     if(!d||!Array.isArray(d.movs)) throw new Error('formato');
+    if(c0!==cambios) return true;      // anotaste algo mientras se leía: vale lo tuyo
     MOVS=d.movs; SUSCR=Array.isArray(d.suscr)?d.suscr:[]; PAGADOS=Array.isArray(d.pagados)?d.pagados:[];
+    tomarViaje(d);
     try{ localStorage.setItem(LLAVE, JSON.stringify({...paquete(), fecha:new Date().toISOString()})); }catch(e){}
     nubeEstado='ok'; return true;
   }catch(e){ nubeEstado='error'; return false; }
@@ -900,9 +954,11 @@ async function subirNube(){
   while(colaSubida){
     const cuerpo=colaSubida; colaSubida=null;
     try{
-      await fetch(u, {method:'POST', body:cuerpo,
+      const r=await fetch(u, {method:'POST', body:cuerpo,
         headers:{'Content-Type':'text/plain;charset=utf-8'}});
-      nubeEstado='ok';
+      const tx=await r.text();
+      if(!r.ok||/"ok"\s*:\s*false/.test(tx)) throw new Error('no guardado');
+      nubeEstado='ok'; if(!colaSubida) marcarPend(false);
     }catch(e){ nubeEstado='pendiente'; }
   }
   subiendo=false; pintarNube();
@@ -934,6 +990,7 @@ function cargar(){
     if(!d||!Array.isArray(d.movs)) return false;
     MOVS=d.movs; SUSCR=Array.isArray(d.suscr)?d.suscr:[];
     PAGADOS=Array.isArray(d.pagados)?d.pagados:[];
+    tomarViaje(d);
     return true;
   }catch(e){ return false; }
 }
@@ -1115,6 +1172,8 @@ function home(){
       <span><i style="background:var(--dgrn)"></i>Programada</span>
       <span><i style="background:#3A3E47"></i>Pendiente</span></div>
   </div>
+
+  ${botonViaje()}
 
   <button class="autos" id="verAutos">
     <span class="ic">🔁</span>
@@ -2084,6 +2143,8 @@ elGua.onclick=()=>{
     if(!aDev && !aInt){ if(!FIJOS[reg.c]) reg.n=ant.n; if(ant.cu) reg.cu=ant.cu; }
     if(ant.auto) reg.auto=1;
     if(ant.x) reg.x=1;
+    /* compra del viaje: sigue siendo del viaje aunque se edite desde aquí */
+    if(ant.v&&reg.a>0) reg.v=(reg.a===ant.a&&!!reg.i===!!ant.i)?ant.v:{c:ant.v.c,m:aInt?'usd':'clp',a:reg.a};
     if(ant.c1!==undefined && reg.q>1) reg.c1=ant.c1;
     /* si cambió la compra, sus devoluciones siguen apuntando a ella */
     if(ant.a>0){ const k0=claveMov(ant), k1=claveMov(reg);
@@ -2100,6 +2161,183 @@ document.getElementById('aBorrar').onclick=()=>{
   MOVS.splice(aEdit,1); guardar(); cerrar('shAdd'); paint();
   aviso(eraDev?'Devolución eliminada.':'Compra eliminada.');
 };
+
+/* ─────────── viaje ───────────
+   Gastos de un viaje, aparte de la tarjeta Lider. Los de CMR, Pix y efectivo viven en VIAJE.g
+   y NO entran en totales, contador ni ciclos. Los pagados con la Lider son una compra normal
+   de MOVS con la marca v, así se anotan una sola vez y se ven en los dos lados. */
+const VCATS=[
+ {id:'aloja', nm:'Alojamiento',         em:'🏡', col:'#E0EFE6', app:'salidas'},
+ {id:'comida',nm:'Comida',              em:'🍽️', col:'#FFC7B8', app:'resto'},
+ {id:'transp',nm:'Transporte y lanchas',em:'🚤', col:'#BFD8F7', app:'transp'},
+ {id:'paseo', nm:'Paseos',              em:'🏝️', col:'#FFE08A', app:'salidas'},
+ {id:'compra',nm:'Compras',             em:'🛍️', col:'#F9CFE3', app:'retail'},
+ {id:'otro',  nm:'Otros',               em:'✳️', col:'#E5E3DD', app:'otros'}];
+const VPAG={cmr:'CMR',lider:'Lider',pix:'Pix',efec:'Efectivo'};
+const VMON={brl:'R$',clp:'$',usd:'US$'};
+const CMR_CORTE=14, CMR_PAGO=30;
+const vcat=id=>VCATS.find(c=>c.id===id)||VCATS[5];
+const vMonto=(m,a)=>m==='clp'?CLP(a):VMON[m]+' '+a.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const aPesos=(m,a)=>Math.round(a*(m==='brl'?VIAJE.tc:m==='usd'?VIAJE.us:1));
+/* la CMR cierra el 14 y se paga el 30 (en febrero, el último día del mes) */
+function cmrVence(f){
+  const d=aFecha(f), k=d.getDate()<=CMR_CORTE?0:1, y=d.getFullYear(), m=d.getMonth()+k;
+  return new Date(y,m,Math.min(CMR_PAGO,new Date(y,m+1,0).getDate()));
+}
+const liderVence=f=>{const c=corteDe(aFecha(f)); return new Date(c.getFullYear(),c.getMonth()+1,1)};
+const fDia=d=>`${d.getDate()} de ${MES[d.getMonth()]}`;
+/* todos los gastos del viaje en un solo formato, del más nuevo al más antiguo */
+function gastosViaje(){
+  const l=VIAJE.g.map((g,i)=>({...g,src:'g',i}));
+  MOVS.forEach((m,i)=>{ if(m.v) l.push({d:m.d,h:m.h,t:m.t,c:m.v.c,p:'lider',m:m.v.m,a:m.v.a,
+    clp:m.i?Math.round(m.a*VIAJE.us):m.a, src:'m', i}); });
+  return l.sort((a,b)=>claveOrden(b).localeCompare(claveOrden(a)));
+}
+const totalViaje=()=>gastosViaje().reduce((s,g)=>s+g.clp,0);
+const fechasViaje=()=>{const a=aFecha(VIAJE.ini),b=aFecha(VIAJE.fin);
+  return a.getMonth()===b.getMonth()?`${a.getDate()} al ${fDia(b)}`:`${fDia(a)} al ${fDia(b)}`};
+function botonViaje(){
+  if(!VIAJE.on) return '';
+  const t=totalViaje();
+  return `<button class="autos" id="verViaje"><span class="ic">✈️</span>
+    <span class="tx"><b>Viaje ${escH(VIAJE.nm)}</b>
+      <span>${t?`Llevas ${CLP(t)}${VIAJE.ppto?` de ${CLP(VIAJE.ppto)}`:''}`:fechasViaje()}</span></span>
+    <span class="ar">›</span></button>`;
+}
+function pintarViaje(){
+  const l=gastosViaje(), t=totalViaje(), falta=dias(aFecha(VIAJE.ini),hoy()), pas=t>VIAJE.ppto;
+  const cuando=falta>0?` · faltan ${plural(falta,'día','días')}`:'';
+  const porPago=Object.keys(VPAG).map(p=>[VPAG[p],l.filter(g=>g.p===p).reduce((s,g)=>s+g.clp,0)]).filter(x=>x[1]);
+  const cmr={};
+  l.filter(g=>g.p==='cmr').forEach(g=>{const k=iso(cmrVence(g.d)); cmr[k]=(cmr[k]||0)+g.clp});
+  document.getElementById('viaBody').innerHTML=`
+    <div class="det"><div class="f" style="margin:0">${fechasViaje()}${cuando}</div>
+      <div class="mo num">${CLP(t)}</div></div>
+    ${VIAJE.ppto?`<div class="vbar"><i style="width:${Math.min(100,t/VIAJE.ppto*100)}%${pas?';background:var(--red)':''}"></i></div>
+      <p class="mpago" style="margin:7px 0 0">${pas?`Te pasaste ${CLP(t-VIAJE.ppto)} del presupuesto`
+        :`Quedan <b>${CLP(VIAJE.ppto-t)}</b> de ${CLP(VIAJE.ppto)}`}</p>`:''}
+    <button class="btn go" id="vAgregar">Agregar gasto</button>
+    ${porPago.length?`<div class="dl">${porPago.map(x=>`<div class="dr"><span>${x[0]}</span><span>${CLP(x[1])}</span></div>`).join('')}</div>`:''}
+    ${Object.keys(cmr).length?`<p class="paso">Pagar la CMR</p><div class="dl" style="margin-top:0">${Object.keys(cmr).sort().map(k=>
+      `<div class="dr"><span>${fLargo(k)}</span><span>≈ ${CLP(cmr[k])}</span></div>`).join('')}</div>`:''}
+    <p class="paso">Gastos</p>
+    ${l.length?l.map(g=>{const c=vcat(g.c); return `<button class="mv" data-vg="${g.src}${g.i}">
+      <span class="ic" style="background:${c.col}">${c.em}</span>
+      <span class="i"><b>${escH(g.t)}</b><span class="f">${fCorto(aFecha(g.d))} · ${VPAG[g.p]}</span></span>
+      <span class="r"><b>${CLP(g.clp)}</b>${g.m==='clp'?'':`<span>${vMonto(g.m,g.a)}</span>`}</span></button>`}).join('')
+      :'<p class="vacio">Todavía no hay gastos. El primero puede ser el Airbnb.</p>'}
+    <button type="button" class="masbtn" id="vCfgBtn"><span class="t">Ajustes del viaje</span>
+      <span class="r">1 real = ${CLP(VIAJE.tc)}</span><i>▾</i></button>
+    <div class="hidden" id="vCfg">
+      <div class="fila2" style="margin-top:8px">
+        <label class="mini">1 real en pesos<input class="inp" id="vTc" inputmode="decimal" value="${String(VIAJE.tc).replace('.',',')}"></label>
+        <label class="mini">1 dólar en pesos<input class="inp" id="vUs" inputmode="decimal" value="${String(VIAJE.us).replace('.',',')}"></label></div>
+      <label class="mini" style="margin-top:9px">Presupuesto en pesos<input class="inp" id="vPp" inputmode="numeric" value="${VIAJE.ppto?VIAJE.ppto.toLocaleString('es-CL'):''}"></label>
+      <div class="btns"><button class="btn" id="vOcultar" style="background:var(--card);color:var(--ink)">Ocultar viaje</button>
+        <button class="btn dark" id="vCfgOk">Guardar</button></div>
+    </div>`;
+}
+function verViaje(){ pintarViaje(); abrir('shVia'); document.querySelector('#shVia .bd').scrollTop=0; }
+/* lee "45,50", "1.250" o "1.250,90"; en pesos no hay decimales */
+function leerNum(txt,ent){
+  let t=String(txt||'').replace(/[^\d.,]/g,''), dec='';
+  const m=ent?null:t.match(/^(.*?)[.,](\d{1,2})$/);
+  if(m){ t=m[1]; dec=m[2]; }
+  return +((t.replace(/\D/g,'')||'0')+(dec?'.'+dec:''));
+}
+document.getElementById('viaBody').addEventListener('click',e=>{
+  const g=e.target.closest('[data-vg]');
+  if(g){ cerrar('shVia'); gastoViaje({src:g.dataset.vg[0],i:+g.dataset.vg.slice(1)}); return; }
+  if(e.target.closest('#vAgregar')){ cerrar('shVia'); gastoViaje(null); return; }
+  if(e.target.closest('#vCfgBtn')){ document.getElementById('vCfg').classList.toggle('hidden'); return; }
+  if(e.target.closest('#vOcultar')){ VIAJE.on=0; guardar(); cerrar('shVia'); paint();
+    aviso('Viaje oculto. Lo recuperas en Ajustes.'); return; }
+  if(e.target.closest('#vCfgOk')){
+    const tc=leerNum(document.getElementById('vTc').value), us=leerNum(document.getElementById('vUs').value);
+    if(!tc||!us){ aviso('Falta el valor del real o del dólar.'); return; }
+    VIAJE.tc=tc; VIAJE.us=us; VIAJE.ppto=leerNum(document.getElementById('vPp').value,true);
+    guardar(); paint(); pintarViaje(); aviso('Listo. Los gastos nuevos usan estos valores.');
+  }
+});
+
+/* ─── formulario del gasto ─── */
+const LLAVE_VB='liderbci_viaje_borr';
+const vEl=id=>document.getElementById(id);
+let vgRef=null, vgPago='cmr', vgMon='brl';
+vEl('vgCat').innerHTML=VCATS.map(c=>`<option value="${c.id}">${c.em}  ${c.nm}</option>`).join('');
+const vgMonto=()=>leerNum(vEl('vgNum').value,vgMon==='clp');
+function pintarGasto(){
+  const a=vgMonto(), f=vEl('vgFec').value||iso(hoy());
+  vEl('vgCu').textContent=VMON[vgMon];
+  document.querySelectorAll('#vgMon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vm===vgMon));
+  document.querySelectorAll('#vgPago button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vp===vgPago));
+  const tx=[];
+  if(a&&vgMon!=='clp') tx.push(`≈ <b>${CLP(aPesos(vgMon,a))}</b>`);
+  if(vgPago==='cmr') tx.push(`Se paga el ${fDia(cmrVence(f))}`);
+  if(vgPago==='lider') tx.push(`Se paga el ${fDia(liderVence(f))}`);
+  vEl('vgInfo').innerHTML=tx.join(' · ');
+  vEl('vgNota').classList.toggle('hidden',vgPago!=='lider');
+  const b=vEl('vgOk'); b.disabled=!a;
+  b.textContent=a?(vgRef?'Guardar cambios':'Guardar gasto'):'Falta el monto';
+}
+function guardarVB(){
+  if(vgRef) return;
+  const b={n:vEl('vgNum').value,t:vEl('vgDet').value,c:vEl('vgCat').value,d:vEl('vgFec').value,p:vgPago,m:vgMon};
+  try{ b.n||b.t.trim()?localStorage.setItem(LLAVE_VB,JSON.stringify(b)):localStorage.removeItem(LLAVE_VB); }catch(e){}
+}
+const borrarVB=()=>{ try{ localStorage.removeItem(LLAVE_VB); }catch(e){} };
+function gastoViaje(ref){
+  vgRef=ref; let g=null, bor=false;
+  if(ref) g=gastosViaje().find(x=>x.src===ref.src&&x.i===ref.i);
+  else { try{ g=JSON.parse(localStorage.getItem(LLAVE_VB)||'null'); }catch(e){} bor=!!g; }
+  vgPago=g?g.p:'cmr'; vgMon=g?g.m:'brl';
+  vEl('vgTit').textContent=ref?'Editar gasto':'Nuevo gasto del viaje';
+  vEl('vgNum').value=!g?'':bor?g.n:g.m==='clp'?g.a.toLocaleString('es-CL'):g.a.toLocaleString('es-CL',{maximumFractionDigits:2});
+  vEl('vgDet').value=g?g.t:''; vEl('vgCat').value=g?g.c:'comida'; vEl('vgFec').value=g&&g.d||iso(hoy());
+  vEl('vgBorr').classList.toggle('hidden',!bor); vEl('vgDel').classList.toggle('hidden',!ref);
+  pintarGasto(); abrir('shVg');
+}
+vEl('shVg').addEventListener('input',()=>{ pintarGasto(); guardarVB(); });
+vEl('shVg').addEventListener('click',e=>{
+  const p=e.target.closest('[data-vp]'), m=e.target.closest('[data-vm]');
+  if(p) vgPago=p.dataset.vp; else if(m) vgMon=m.dataset.vm; else return;
+  pintarGasto(); guardarVB();
+});
+vEl('vgBorrX').onclick=()=>{ borrarVB(); cerrar('shVg'); gastoViaje(null); };
+/* las devoluciones que apuntaban a una compra Lider la siguen, o quedan sueltas si se borra */
+function moverDevs(vieja,nueva){
+  const k=claveMov(vieja);
+  MOVS.forEach(x=>{ if(x.a<0&&x.r===k){ if(nueva) x.r=claveMov(nueva); else delete x.r; } });
+}
+function quitarGasto(r){
+  if(r.src==='g'){ VIAJE.g.splice(r.i,1); return; }
+  moverDevs(MOVS[r.i],null); MOVS.splice(r.i,1);
+}
+vEl('vgOk').onclick=()=>{
+  const a=vgMonto(), c=vEl('vgCat').value, cv=vcat(c), t=vEl('vgDet').value.trim()||cv.nm, d=vEl('vgFec').value||iso(hoy());
+  if(!a) return;
+  const ant=vgRef&&gastosViaje().find(x=>x.src===vgRef.src&&x.i===vgRef.i);
+  const igual=ant&&ant.a===a&&ant.m===vgMon;       // mismo monto: conserva el valor ya calculado
+  const h=ant?ant.h:ahoraHM(), destino=vgPago==='lider'?'m':'g';
+  let reg;
+  if(destino==='m'){
+    const base=ant&&ant.src==='m'?MOVS[vgRef.i]:null;
+    reg={...(base||{q:1,n:0}), c:base&&base.v.c===c?base.c:cv.app, t, d, v:{c,m:vgMon,a}};
+    if(h) reg.h=h;
+    /* la Lider cobra el extranjero en dólares */
+    if(!(base&&igual)){
+      if(vgMon==='clp'){ reg.a=a; delete reg.i; }
+      else { reg.i=1; reg.a=vgMon==='usd'?a:Math.max(.01,Math.round(a*VIAJE.tc/VIAJE.us*100)/100); }
+    }
+  } else reg={d,...(h?{h}:{}),t,c,p:vgPago,m:vgMon,a,clp:igual?ant.clp:aPesos(vgMon,a)};
+  const lista=destino==='m'?MOVS:VIAJE.g;
+  if(ant&&ant.src===destino){ if(destino==='m') moverDevs(MOVS[vgRef.i],reg); lista[vgRef.i]=reg; }
+  else { if(ant) quitarGasto(vgRef); lista.push(reg); }
+  if(!vgRef) borrarVB();
+  guardar(); cerrar('shVg'); paint(); verViaje();
+  aviso(ant?'Gasto actualizado.':'Gasto guardado.');
+};
+vEl('vgDel').onclick=()=>{ quitarGasto(vgRef); guardar(); cerrar('shVg'); paint(); verViaje(); aviso('Gasto eliminado.'); };
 
 /* ─────────── eventos ─────────── */
 document.getElementById('tHome').onclick=()=>{vista='home';verCiclos=0;paint()};
@@ -2132,6 +2370,7 @@ document.getElementById('stage').addEventListener('click',e=>{
   if(ms){ calM+=+ms.dataset.mes;
     if(calM<0){calM=11;calY--} if(calM>11){calM=0;calY++}
     paint(); return; }
+  if(e.target.closest('#verViaje')){ verViaje(); return; }
   if(e.target.closest('#verAutos')){ verAutos(); return; }
   if(e.target.closest('#verCats')){ rsCiclo='act'; verResumen(); return; }
   /* carga progresiva: se agregan ciclos abajo sin mover la pantalla */
@@ -2298,6 +2537,13 @@ function textoMovimientos(){
   });
   else out.push('  Ninguno todavía');
 
+  const gv=gastosViaje();
+  if(gv.length){
+    out.push(''); out.push(`══ VIAJE ${VIAJE.nm.toUpperCase()} (no suma en la tarjeta Lider, salvo los pagados con Lider) ══`);
+    gv.forEach(g=>out.push(`  ${fNum(g.d)} · ${g.t} · ${VPAG[g.p]} · ${vMonto(g.m,g.a)}${g.m==='clp'?'':` ≈ ${CLP(g.clp)}`}`));
+    out.push(`  Total aproximado: ${CLP(totalViaje())}`);
+  }
+
   out.push('');
   out.push(MARCA_DATOS);
   out.push(JSON.stringify(paquete()));
@@ -2350,6 +2596,7 @@ function verAjustes(){
       <div class="dr"><span>Pagos automáticos</span><span>${SUSCR.length}</span></div>
       <div class="dr"><span>Último guardado</span><span>${guardadoEl}</span></div>
       <div class="dr"><span>Espacio usado</span><span>${peso} KB</span></div></div>
+    ${VIAJE.on?'':'<button class="btn" style="background:var(--card);color:var(--ink)" id="cfgViaje">✈️ Mostrar viaje</button>'}
     <button class="btn dark" id="cfgExp">Copiar movimientos APP</button>
     <p class="nota" style="background:var(--card);color:var(--mut)">Texto para comparar con el estado de cuenta PDF. También sirve como respaldo.</p>
     <div class="btns">
@@ -2363,6 +2610,8 @@ function verAjustes(){
 `;
   abrir('shDet');
 
+  const cv=document.getElementById('cfgViaje');
+  if(cv) cv.onclick=()=>{ VIAJE.on=1; guardar(); cerrar('shDet'); paint(); aviso('Viaje visible en el inicio.'); };
   document.getElementById('cfgTema').onclick=e=>{
     const b=e.target.closest('button'); if(!b) return;
     aplicarTema(b.dataset.t);
@@ -2375,6 +2624,7 @@ function verAjustes(){
     if(u && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){
       aviso('Esa no parece la URL correcta. Debe terminar en /exec.'); return;
     }
+    if(u!==urlNube()) marcarPend(false);   // hoja distinta: manda lo que tenga esa hoja
     setUrlNube(u);
     if(!u){ nubeEstado='off'; pintarNube(); cerrar('shDet'); paint(); aviso('Sincronización desactivada.'); return; }
     nubeEstado='subiendo'; pintarNube();
@@ -2412,6 +2662,7 @@ function verAjustes(){
       /* los respaldos antiguos (v:1) no traían los ciclos pagados:
          en ese caso se conservan los que ya tienes marcados */
       if(Array.isArray(d.pagados)) PAGADOS=d.pagados;
+      tomarViaje(d);
       ordenarFijos(); guardar(); cerrar('shDet'); paint(); aviso('Respaldo restaurado.');
     }catch(e){ aviso('Ese texto no es un respaldo válido.'); }
   };
@@ -2625,7 +2876,8 @@ async function arrancar(){
   } else { nubeEstado='off'; }
   const mg=ordenarFijos();
   const n=materializar();
-  if(n||mg) guardar();
+  /* si no se pudo leer la hoja, no se guarda solo: podría pisar datos más nuevos */
+  if((n||mg) && nubeEstado!=='error') guardar();
   if(n) aviso(`Se registraron ${plural(n,'cargo automático','cargos automáticos')}.`);
   pintarNube(); paint();
 }
@@ -2653,9 +2905,12 @@ async function revisarVersion(){
    Si estabas anotando una compra, el borrador la guarda. */
 function actualizarSiSePuede(){
   if(!versionNueva || document.querySelector('.sh.on')) return;
+  if(location.search==='?v='+versionNueva) return;   // ya se intentó: evita recargar en círculo
   location.replace(location.pathname+'?v='+versionNueva);
 }
 revisarVersion();
+/* copia para abrir sin internet (archivo sw.js, junto a index.html) */
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* al volver a la app, releer por si cambió en otro aparato */
 document.addEventListener('visibilitychange',async()=>{
