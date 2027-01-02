@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lider Bci">
-<title>Control tarjeta Lider Bci · Versión 42</title>
+<title>Control tarjeta Lider Bci · Versión 44</title>
 <!-- ícono: el iPhone usa icono-180.png al agregar la app a la pantalla de inicio -->
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -466,6 +466,12 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
 .mpago{text-align:center;margin:-4px 0 10px;font-size:12px;font-weight:700;color:var(--mut)}
 .mpago b{color:var(--gdk)}
 /* viaje */
+.autos.viaje{background:var(--dgrn);color:#fff}
+.autos.viaje:active{opacity:.88}
+.autos.viaje .ic{background:none;width:46px;height:auto;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.autos.viaje .ic svg{display:block;width:100%}
+.autos.viaje .tx span,.autos.viaje .ar{color:rgba(255,255,255,.85)}
+.seg.vmon{margin:0 0 10px} .seg.vmon button{padding:10px 4px;font-size:13px}
 .vbar{height:9px;border-radius:99px;background:var(--apagado);margin-top:10px;overflow:hidden}
 .vbar i{display:block;height:100%;border-radius:99px;background:var(--grn)}
 .vmonto{display:flex;align-items:center;gap:8px;padding:0 0 8px}
@@ -647,18 +653,60 @@ select.inp{padding-right:30px;background-position:calc(100% - 18px) 50%,calc(100
       <button type="button" id="vgBorrX">Descartar</button></p>
     <div class="vmonto"><span id="vgCu">R$</span>
       <input type="text" id="vgNum" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto">
-      <div class="mon" id="vgMon"><button type="button" data-vm="brl">R$</button>
-        <button type="button" data-vm="clp">$</button><button type="button" data-vm="usd">US$</button></div></div>
+    </div>
+    <div class="seg vmon" id="vgMon"><button type="button" data-vm="brl">Reales</button>
+      <button type="button" data-vm="clp">Pesos CLP</button><button type="button" data-vm="usd">Dólares</button></div>
     <p class="mpago" id="vgInfo"></p>
     <div class="uno">
       <input type="text" class="inp" id="vgDet" placeholder="¿Qué pagaste?" aria-label="¿Qué pagaste?" autocomplete="off" autocapitalize="sentences">
       <select class="inp" id="vgCat" aria-label="Categoría"></select>
       <input type="date" class="inp" id="vgFec" aria-label="Fecha"></div>
-    <div class="seg" id="vgPago"><button type="button" data-vp="cmr">CMR</button><button type="button" data-vp="lider">Lider</button>
+    <div class="seg" id="vgPago"><button type="button" data-vp="cmr">CMR</button><button type="button" data-vp="lider" class="hidden">Lider</button>
       <button type="button" data-vp="pix">Pix</button><button type="button" data-vp="efec">Efectivo</button></div>
     <p class="nota hidden" id="vgNota">También queda anotado en tus compras Lider.</p>
     <div class="btns"><button class="btn danger hidden" id="vgDel">Eliminar</button>
       <button class="btn go" id="vgOk" disabled>Falta el monto</button></div>
+  </div></div></div>
+
+<div class="sh" id="shVx"><div class="bk"></div><div class="pn">
+  <div class="grab"></div>
+  <div class="ph"><h3 id="vxTit">Cambié dinero</h3>
+    <button data-cerrar class="x" aria-label="Cancelar">✕</button></div>
+  <div class="bd">
+    <p class="paso" style="margin-top:0">Entregué</p>
+    <div class="vmonto"><span id="vxCuA">US$</span>
+      <input type="text" id="vxA" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto que entregaste"></div>
+    <div class="seg vmon" id="vxDe"><button type="button" data-vm="brl">Reales</button>
+      <button type="button" data-vm="clp">Pesos CLP</button><button type="button" data-vm="usd">Dólares</button></div>
+    <p class="paso">Recibí</p>
+    <div class="vmonto"><span id="vxCuB">R$</span>
+      <input type="text" id="vxB" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto que recibiste"></div>
+    <div class="seg vmon" id="vxA2"><button type="button" data-vm="brl">Reales</button>
+      <button type="button" data-vm="clp">Pesos CLP</button><button type="button" data-vm="usd">Dólares</button></div>
+    <div class="seg" id="vxDest" style="margin:0 0 10px"><button type="button" data-vx="efec">En efectivo</button>
+      <button type="button" data-vx="pix">En la app de Pix</button></div>
+    <div class="uno"><input type="text" class="inp" id="vxF" inputmode="decimal" autocomplete="off" placeholder="Comisión cobrada aparte (opcional)" aria-label="Comisión cobrada aparte (opcional)">
+      <input type="text" class="inp" id="vxW" autocomplete="off" autocapitalize="words" placeholder="¿Dónde cambiaste? (opcional)" aria-label="¿Dónde cambiaste? (opcional)">
+      <input type="date" class="inp" id="vxFec" aria-label="Fecha"></div>
+    <p class="mpago" id="vxInfo" style="margin:10px 0 0;min-height:16px"></p>
+    <div class="btns"><button class="btn danger hidden" id="vxDel">Eliminar</button>
+      <button class="btn go" id="vxOk" disabled>Faltan los montos</button></div>
+  </div></div></div>
+
+<div class="sh" id="shVq"><div class="bk"></div><div class="pn">
+  <div class="grab"></div>
+  <div class="ph"><h3>Comparar cambio a reales</h3><button data-cerrar>Cerrar</button></div>
+  <div class="bd">
+    <p class="paso" style="margin-top:0">Pesos que vas a cambiar</p>
+    <div class="vmonto"><span>$</span><input type="text" id="vqA" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Pesos que vas a cambiar"></div>
+    <div id="vqLista"></div>
+    <p class="paso" id="vqTit">Agregar una opción</p>
+    <div class="uno"><input type="text" class="inp" id="vqW" autocomplete="off" autocapitalize="words" placeholder="Casa de cambio o app" aria-label="Casa de cambio o app">
+      <input type="text" class="inp" id="vqV" inputmode="decimal" autocomplete="off" placeholder="¿A cuánto te venden 1 real? (en pesos)" aria-label="Pesos por 1 real"></div>
+    <div class="fila2" style="margin-top:8px"><input type="text" class="inp" id="vqK" inputmode="decimal" autocomplete="off" placeholder="Comisión %" aria-label="Comisión en porcentaje">
+      <input type="text" class="inp" id="vqF" inputmode="numeric" autocomplete="off" placeholder="Comisión fija $" aria-label="Comisión fija en pesos"></div>
+    <div class="btns"><button class="btn danger hidden" id="vqDel">Eliminar</button>
+      <button class="btn go" id="vqOk" disabled>Falta el valor del real</button></div>
   </div></div></div>
 
 <div class="toast" id="toast"></div>
@@ -887,7 +935,7 @@ let semillaSUSCR=JSON.parse(JSON.stringify(SUSCR));
 let semillaPAG=JSON.parse(JSON.stringify(PAGADOS));
 
 /* viaje: dato nuevo y opcional. Si un respaldo o la hoja no lo traen, se conserva el que hay */
-let VIAJE={nm:'Brasil',ini:'2027-02-16',fin:'2027-02-24',on:1,tc:170,us:950,ppto:1000000,g:[]};
+let VIAJE={nm:'Brasil',ini:'2027-02-16',fin:'2027-02-24',on:1,tc:170,us:950,ppto:1000000,g:[],x:[]};
 const tomarViaje=d=>{ if(d&&d.viaje&&Array.isArray(d.viaje.g)) VIAJE={...VIAJE,...d.viaje}; };
 function paquete(){ const p={v:2, movs:MOVS, suscr:SUSCR, pagados:PAGADOS, viaje:VIAJE}; return p; }
 /* marca de "hay cambios sin subir": sobrevive a cerrar la app, para no perder lo anotado sin señal */
@@ -2178,7 +2226,24 @@ const VMON={brl:'R$',clp:'$',usd:'US$'};
 const CMR_CORTE=14, CMR_PAGO=30;
 const vcat=id=>VCATS.find(c=>c.id===id)||VCATS[5];
 const vMonto=(m,a)=>m==='clp'?CLP(a):VMON[m]+' '+a.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2});
-const aPesos=(m,a)=>Math.round(a*(m==='brl'?VIAJE.tc:m==='usd'?VIAJE.us:1));
+/* cambios de dinero (VIAJE.x): no son gastos, solo pasan plata de una moneda a otra.
+   {d,h, de:moneda entregada, a:monto, m:moneda recibida, r:monto recibido, p:'efec'|'pix',
+    f:comisión cobrada aparte en la moneda entregada, w:dónde} */
+const entregado=x=>x.a+(x.f||0);
+const enPesos=(m,a)=>a*(m==='brl'?VIAJE.tc:m==='usd'?VIAJE.us:1);
+/* a cuánto te salió de verdad cada real, según tus cambios (0 si no hay) */
+function realPagado(p){
+  const l=VIAJE.x.filter(x=>x.m==='brl'&&x.de!=='brl'&&x.p===p), r=l.reduce((s,x)=>s+x.r,0);
+  return r?l.reduce((s,x)=>s+enPesos(x.de,entregado(x)),0)/r:0;
+}
+const aPesos=(m,a,p)=>Math.round(m==='brl'&&realPagado(p)?a*realPagado(p):enPesos(m,a));
+/* lo que te queda: recibido − entregado − gastado, por moneda y lugar */
+function saldo(m,p){
+  const e=VIAJE.x.filter(x=>x.m===m&&x.p===p).reduce((s,x)=>s+x.r,0);
+  const f=p==='efec'?VIAJE.x.filter(x=>x.de===m).reduce((s,x)=>s+entregado(x),0):0;
+  const g=VIAJE.g.filter(x=>x.m===m&&x.p===p).reduce((s,x)=>s+x.a,0);
+  return {hay:e>0, n:Math.round((e-f-g)*100)/100};
+}
 /* la CMR cierra el 14 y se paga el 30 (en febrero, el último día del mes) */
 function cmrVence(f){
   const d=aFecha(f), k=d.getDate()<=CMR_CORTE?0:1, y=d.getFullYear(), m=d.getMonth()+k;
@@ -2199,7 +2264,9 @@ const fechasViaje=()=>{const a=aFecha(VIAJE.ini),b=aFecha(VIAJE.fin);
 function botonViaje(){
   if(!VIAJE.on) return '';
   const t=totalViaje();
-  return `<button class="autos" id="verViaje"><span class="ic">✈️</span>
+  return `<button class="autos viaje" id="verViaje"><span class="ic"><svg viewBox="0 0 20 14" aria-hidden="true">
+      <rect width="20" height="14" fill="#009739"/><path d="M10 1.7 18.3 7 10 12.3 1.7 7Z" fill="#FEDD00"/>
+      <circle cx="10" cy="7" r="3.5" fill="#012169"/><path d="M6.7 6.1Q10.3 5.7 13.3 8.2" stroke="#fff" stroke-width=".7" fill="none"/></svg></span>
     <span class="tx"><b>Viaje ${escH(VIAJE.nm)}</b>
       <span>${t?`Llevas ${CLP(t)}${VIAJE.ppto?` de ${CLP(VIAJE.ppto)}`:''}`:fechasViaje()}</span></span>
     <span class="ar">›</span></button>`;
@@ -2208,6 +2275,8 @@ function pintarViaje(){
   const l=gastosViaje(), t=totalViaje(), falta=dias(aFecha(VIAJE.ini),hoy()), pas=t>VIAJE.ppto;
   const cuando=falta>0?` · faltan ${plural(falta,'día','días')}`:'';
   const porPago=Object.keys(VPAG).map(p=>[VPAG[p],l.filter(g=>g.p===p).reduce((s,g)=>s+g.clp,0)]).filter(x=>x[1]);
+  const queda=[['Reales en efectivo','brl','efec'],['Reales en la app de Pix','brl','pix'],['Dólares en efectivo','usd','efec']]
+    .map(([t,m,p])=>({t,m,...saldo(m,p)})).filter(x=>x.hay).map(x=>[x.t,x.m,x.n]);
   const cmr={};
   l.filter(g=>g.p==='cmr').forEach(g=>{const k=iso(cmrVence(g.d)); cmr[k]=(cmr[k]||0)+g.clp});
   document.getElementById('viaBody').innerHTML=`
@@ -2216,8 +2285,12 @@ function pintarViaje(){
     ${VIAJE.ppto?`<div class="vbar"><i style="width:${Math.min(100,t/VIAJE.ppto*100)}%${pas?';background:var(--red)':''}"></i></div>
       <p class="mpago" style="margin:7px 0 0">${pas?`Te pasaste ${CLP(t-VIAJE.ppto)} del presupuesto`
         :`Quedan <b>${CLP(VIAJE.ppto-t)}</b> de ${CLP(VIAJE.ppto)}`}</p>`:''}
-    <button class="btn go" id="vAgregar">Agregar gasto</button>
-    ${porPago.length?`<div class="dl">${porPago.map(x=>`<div class="dr"><span>${x[0]}</span><span>${CLP(x[1])}</span></div>`).join('')}</div>`:''}
+    <div class="btns"><button class="btn go" id="vAgregar">Agregar gasto</button>
+      <button class="btn dark" id="vCambio">Cambié dinero</button></div>
+    ${queda.length?`<p class="paso">Te queda</p><div class="dl" style="margin-top:0">${queda.map(q=>
+      `<div class="dr"><span>${q[0]}</span><span${q[2]<0?' style="color:var(--red)"':''}>${q[2]<0?'−':''}${vMonto(q[1],Math.abs(q[2]))}</span></div>`).join('')}</div>`:''}
+    ${porPago.length?'<p class="paso">Gastado por medio de pago</p>':''}
+    ${porPago.length?`<div class="dl" style="margin-top:0">${porPago.map(x=>`<div class="dr"><span>${x[0]}</span><span>${CLP(x[1])}</span></div>`).join('')}</div>`:''}
     ${Object.keys(cmr).length?`<p class="paso">Pagar la CMR</p><div class="dl" style="margin-top:0">${Object.keys(cmr).sort().map(k=>
       `<div class="dr"><span>${fLargo(k)}</span><span>≈ ${CLP(cmr[k])}</span></div>`).join('')}</div>`:''}
     <p class="paso">Gastos</p>
@@ -2226,6 +2299,12 @@ function pintarViaje(){
       <span class="i"><b>${escH(g.t)}</b><span class="f">${fCorto(aFecha(g.d))} · ${VPAG[g.p]}</span></span>
       <span class="r"><b>${CLP(g.clp)}</b>${g.m==='clp'?'':`<span>${vMonto(g.m,g.a)}</span>`}</span></button>`}).join('')
       :'<p class="vacio">Todavía no hay gastos. El primero puede ser el Airbnb.</p>'}
+    ${VIAJE.x.length?`<p class="paso">Cambios de dinero</p>${VIAJE.x.map((x,i)=>({x,i})).sort((a,b)=>claveOrden(b.x).localeCompare(claveOrden(a.x))).map(({x,i})=>
+      `<button class="mv" data-vc="${i}"><span class="ic" style="background:#D7F3EA">💱</span>
+      <span class="i"><b>${vMonto(x.de,entregado(x))}</b><span class="f">${fCorto(aFecha(x.d))} · ${x.w?escH(x.w):x.p==='pix'?'Pix':'Efectivo'}${x.f?' · con comisión':''}</span></span>
+      <span class="r"><b>${vMonto(x.m,x.r)}</b><span>recibido</span></span></button>`).join('')}`:''}
+    <button type="button" class="masbtn" id="vComp"><span class="t">Comparar casas de cambio</span>
+      <span class="r">${VIAJE.q&&VIAJE.q.length?`Mejor: ${escH(opciones()[0].w)}`:''}</span><i>›</i></button>
     <button type="button" class="masbtn" id="vCfgBtn"><span class="t">Ajustes del viaje</span>
       <span class="r">1 real = ${CLP(VIAJE.tc)}</span><i>▾</i></button>
     <div class="hidden" id="vCfg">
@@ -2248,6 +2327,10 @@ function leerNum(txt,ent){
 document.getElementById('viaBody').addEventListener('click',e=>{
   const g=e.target.closest('[data-vg]');
   if(g){ cerrar('shVia'); gastoViaje({src:g.dataset.vg[0],i:+g.dataset.vg.slice(1)}); return; }
+  const x=e.target.closest('[data-vc]');
+  if(x){ cerrar('shVia'); cambioViaje(+x.dataset.vc); return; }
+  if(e.target.closest('#vCambio')){ cerrar('shVia'); cambioViaje(null); return; }
+  if(e.target.closest('#vComp')){ cerrar('shVia'); verComparador(); return; }
   if(e.target.closest('#vAgregar')){ cerrar('shVia'); gastoViaje(null); return; }
   if(e.target.closest('#vCfgBtn')){ document.getElementById('vCfg').classList.toggle('hidden'); return; }
   if(e.target.closest('#vOcultar')){ VIAJE.on=0; guardar(); cerrar('shVia'); paint();
@@ -2272,7 +2355,7 @@ function pintarGasto(){
   document.querySelectorAll('#vgMon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vm===vgMon));
   document.querySelectorAll('#vgPago button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vp===vgPago));
   const tx=[];
-  if(a&&vgMon!=='clp') tx.push(`≈ <b>${CLP(aPesos(vgMon,a))}</b>`);
+  if(a&&vgMon!=='clp') tx.push(`≈ <b>${CLP(aPesos(vgMon,a,vgPago))}</b>`);
   if(vgPago==='cmr') tx.push(`Se paga el ${fDia(cmrVence(f))}`);
   if(vgPago==='lider') tx.push(`Se paga el ${fDia(liderVence(f))}`);
   vEl('vgInfo').innerHTML=tx.join(' · ');
@@ -2290,7 +2373,8 @@ function gastoViaje(ref){
   vgRef=ref; let g=null, bor=false;
   if(ref) g=gastosViaje().find(x=>x.src===ref.src&&x.i===ref.i);
   else { try{ g=JSON.parse(localStorage.getItem(LLAVE_VB)||'null'); }catch(e){} bor=!!g; }
-  vgPago=g?g.p:'cmr'; vgMon=g?g.m:'brl';
+  vgPago=g&&!(bor&&g.p==='lider')?g.p:'cmr';
+  document.querySelector('[data-vp=lider]').classList.toggle('hidden',vgPago!=='lider'); vgMon=g?g.m:(iso(hoy())<VIAJE.ini?'clp':'brl');
   vEl('vgTit').textContent=ref?'Editar gasto':'Nuevo gasto del viaje';
   vEl('vgNum').value=!g?'':bor?g.n:g.m==='clp'?g.a.toLocaleString('es-CL'):g.a.toLocaleString('es-CL',{maximumFractionDigits:2});
   vEl('vgDet').value=g?g.t:''; vEl('vgCat').value=g?g.c:'comida'; vEl('vgFec').value=g&&g.d||iso(hoy());
@@ -2329,7 +2413,7 @@ vEl('vgOk').onclick=()=>{
       if(vgMon==='clp'){ reg.a=a; delete reg.i; }
       else { reg.i=1; reg.a=vgMon==='usd'?a:Math.max(.01,Math.round(a*VIAJE.tc/VIAJE.us*100)/100); }
     }
-  } else reg={d,...(h?{h}:{}),t,c,p:vgPago,m:vgMon,a,clp:igual?ant.clp:aPesos(vgMon,a)};
+  } else reg={d,...(h?{h}:{}),t,c,p:vgPago,m:vgMon,a,clp:igual&&ant.p===vgPago?ant.clp:aPesos(vgMon,a,vgPago)};
   const lista=destino==='m'?MOVS:VIAJE.g;
   if(ant&&ant.src===destino){ if(destino==='m') moverDevs(MOVS[vgRef.i],reg); lista[vgRef.i]=reg; }
   else { if(ant) quitarGasto(vgRef); lista.push(reg); }
@@ -2338,6 +2422,98 @@ vEl('vgOk').onclick=()=>{
   aviso(ant?'Gasto actualizado.':'Gasto guardado.');
 };
 vEl('vgDel').onclick=()=>{ quitarGasto(vgRef); guardar(); cerrar('shVg'); paint(); verViaje(); aviso('Gasto eliminado.'); };
+
+/* ─── formulario de cambio de dinero ─── */
+let vxRef=null, vxDe='usd', vxA2='brl', vxDest='efec';
+const vxMontos=()=>[leerNum(vEl('vxA').value,vxDe==='clp'),leerNum(vEl('vxB').value,vxA2==='clp')];
+function pintarCambio(){
+  if(vxA2!=='brl') vxDest='efec';
+  const [a,b]=vxMontos(), marca=(id,k,v)=>document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x.dataset[k]===v));
+  marca('vxDe','vm',vxDe); marca('vxA2','vm',vxA2); marca('vxDest','vx',vxDest);
+  vEl('vxDest').classList.toggle('hidden',vxA2!=='brl');
+  vEl('vxCuA').textContent=VMON[vxDe]; vEl('vxCuB').textContent=VMON[vxA2];
+  const ok=a>0&&b>0&&vxDe!==vxA2, t=a+leerNum(vEl('vxF').value,vxDe==='clp');   // con la comisión incluida
+  /* la tasa se muestra como "1 dólar = R$ 5,40" o "1 real = $172" */
+  const NM={brl:'real',usd:'dólar'}, n2=x=>x.toLocaleString('es-CL',{maximumFractionDigits:2});
+  const base=vxDe==='usd'||vxA2==='clp'?vxDe:vxA2, otra=base===vxDe?vxA2:vxDe;
+  vEl('vxInfo').innerHTML=vxDe===vxA2?'Elige dos monedas distintas'
+    :ok?`1 ${NM[base]} = <b>${VMON[otra]} ${n2(base===vxDe?b/t:t/b)}</b>${t>a?' con la comisión':''}`:'';
+  const g=vEl('vxOk'); g.disabled=!ok; g.textContent=ok?(vxRef===null?'Guardar cambio':'Guardar cambios'):vxDe===vxA2?'Revisa las monedas':'Faltan los montos';
+}
+function cambioViaje(i){
+  const x=i===null?null:VIAJE.x[i], f=(m,n)=>m==='clp'?n.toLocaleString('es-CL'):n.toLocaleString('es-CL',{maximumFractionDigits:2});
+  /* si saliste sin guardar uno nuevo, sigue donde quedaste */
+  const sigue=!x&&vxRef===null&&(vEl('vxA').value||vEl('vxB').value);
+  vxRef=i;
+  if(!sigue){
+    vxDe=x?x.de:'usd'; vxA2=x?x.m:'brl'; vxDest=x?x.p:'efec';
+    vEl('vxA').value=x?f(x.de,x.a):''; vEl('vxB').value=x?f(x.m,x.r):''; vEl('vxFec').value=x?x.d:iso(hoy());
+    vEl('vxF').value=x&&x.f?f(x.de,x.f):''; vEl('vxW').value=x&&x.w||'';
+  }
+  vEl('vxTit').textContent=x?'Editar cambio':'Cambié dinero';
+  vEl('vxDel').classList.toggle('hidden',!x);
+  pintarCambio(); abrir('shVx');
+}
+vEl('shVx').addEventListener('input',pintarCambio);
+vEl('shVx').addEventListener('click',e=>{
+  const b=e.target.closest('#shVx .seg button'); if(!b) return;
+  if(b.dataset.vx) vxDest=b.dataset.vx; else if(b.closest('#vxDe')) vxDe=b.dataset.vm; else vxA2=b.dataset.vm;
+  pintarCambio();
+});
+function cerrarCambio(msg){
+  vEl('vxA').value=''; vEl('vxB').value=''; vxRef=null;
+  guardar(); cerrar('shVx'); paint(); verViaje(); aviso(msg);
+}
+vEl('vxOk').onclick=()=>{
+  const [a,b]=vxMontos(), ant=vxRef===null?null:VIAJE.x[vxRef];
+  const x={d:vEl('vxFec').value||iso(hoy()),h:ant?ant.h:ahoraHM(),de:vxDe,a,m:vxA2,r:b,p:vxDest};
+  const fee=leerNum(vEl('vxF').value,vxDe==='clp'), w=vEl('vxW').value.trim();
+  if(fee) x.f=fee; if(w) x.w=w;
+  if(ant) VIAJE.x[vxRef]=x; else VIAJE.x.push(x);
+  cerrarCambio(ant?'Cambio actualizado.':'Cambio guardado. No cuenta como gasto.');
+};
+vEl('vxDel').onclick=()=>{ VIAJE.x.splice(vxRef,1); cerrarCambio('Cambio eliminado.'); };
+
+/* ─── comparador de casas de cambio ───
+   VIAJE.q: {w:nombre, v:pesos por 1 real, k:comisión %, f:comisión fija}. VIAJE.qa: pesos a cambiar.
+   Lo que importa es cuántos reales recibes al final, con todo descontado. */
+let vqRef=null;
+function opciones(){
+  const A=VIAJE.qa||200000;
+  return (VIAJE.q||[]).map((x,i)=>({...x,i,r:Math.max(0,(A-(x.f||0))/(1+(x.k||0)/100)/x.v)})).sort((a,b)=>b.r-a.r);
+}
+function pintarComp(){
+  const l=opciones(), A=VIAJE.qa||200000;
+  vEl('vqLista').innerHTML=l.length?l.map((x,n)=>`<button class="mv" data-vq="${x.i}" style="width:100%;text-align:left">
+    <span class="ic" style="background:${n?'#E5E3DD':'#D7F3EA'}">${n?'💱':'🏆'}</span>
+    <span class="i"><b>${escH(x.w)}</b><span class="f">${x.r?`Cada real te sale ${CLP(Math.round(A/x.r*10)/10)}`:'La comisión supera el monto'}</span></span>
+    <span class="r"><b>${vMonto('brl',x.r)}</b><span>${n?`${vMonto('brl',l[0].r-x.r)} menos`:l.length>1?'La mejor':'recibes'}</span></span></button>`).join('')
+    :'<p class="vacio">Agrega dos o más opciones y te digo dónde recibes más reales.</p>';
+}
+function formComp(i){
+  vqRef=i; const x=i===null?{}:VIAJE.q[i], t=n=>n?String(n).replace('.',','):'';
+  vEl('vqW').value=x.w||''; vEl('vqV').value=t(x.v); vEl('vqK').value=t(x.k); vEl('vqF').value=x.f?x.f.toLocaleString('es-CL'):'';
+  vEl('vqTit').textContent=i===null?'Agregar una opción':'Editar opción';
+  vEl('vqDel').classList.toggle('hidden',i===null); botonComp();
+}
+function botonComp(){
+  const ok=leerNum(vEl('vqV').value)>0, b=vEl('vqOk'); b.disabled=!ok;
+  b.textContent=ok?(vqRef===null?'Agregar opción':'Guardar cambios'):'Falta el valor del real';
+}
+function verComparador(){
+  vEl('vqA').value=(VIAJE.qa||200000).toLocaleString('es-CL'); formComp(null); pintarComp(); abrir('shVq');
+}
+vEl('vqA').addEventListener('input',()=>{ VIAJE.qa=leerNum(vEl('vqA').value,true); pintarComp(); });
+vEl('vqA').addEventListener('change',()=>guardar());
+vEl('vqV').addEventListener('input',botonComp);
+vEl('vqLista').onclick=e=>{ const b=e.target.closest('[data-vq]'); if(b) formComp(+b.dataset.vq); };
+vEl('vqOk').onclick=()=>{
+  const x={w:vEl('vqW').value.trim()||'Sin nombre',v:leerNum(vEl('vqV').value),k:leerNum(vEl('vqK').value),f:leerNum(vEl('vqF').value,true)};
+  if(!VIAJE.q) VIAJE.q=[];
+  if(vqRef===null) VIAJE.q.push(x); else VIAJE.q[vqRef]=x;
+  guardar(); formComp(null); pintarComp();
+};
+vEl('vqDel').onclick=()=>{ VIAJE.q.splice(vqRef,1); guardar(); formComp(null); pintarComp(); };
 
 /* ─────────── eventos ─────────── */
 document.getElementById('tHome').onclick=()=>{vista='home';verCiclos=0;paint()};
@@ -2538,10 +2714,11 @@ function textoMovimientos(){
   else out.push('  Ninguno todavía');
 
   const gv=gastosViaje();
-  if(gv.length){
+  if(gv.length||VIAJE.x.length){
     out.push(''); out.push(`══ VIAJE ${VIAJE.nm.toUpperCase()} (no suma en la tarjeta Lider, salvo los pagados con Lider) ══`);
     gv.forEach(g=>out.push(`  ${fNum(g.d)} · ${g.t} · ${VPAG[g.p]} · ${vMonto(g.m,g.a)}${g.m==='clp'?'':` ≈ ${CLP(g.clp)}`}`));
     out.push(`  Total aproximado: ${CLP(totalViaje())}`);
+    VIAJE.x.forEach(x=>out.push(`  ${fNum(x.d)} · Cambio de dinero (no es gasto) · ${vMonto(x.de,x.a)}${x.f?` + comisión ${vMonto(x.de,x.f)}`:''} → ${vMonto(x.m,x.r)}${x.w?` · ${x.w}`:''}`));
   }
 
   out.push('');
